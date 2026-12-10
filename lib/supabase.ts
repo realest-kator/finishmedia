@@ -34,11 +34,11 @@ export function getSupabase(): SupabaseClient {
 
 export function getSupabaseAdmin(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const adminKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const adminKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!url || !adminKey) {
     throw new Error(
-      "Supabase Admin client requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or anon key fallback) to be set in your environment."
+      "Supabase Admin client requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to be set in your environment. Never fall back to the anon key for server-side admin operations."
     );
   }
 

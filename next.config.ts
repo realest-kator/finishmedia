@@ -1,5 +1,76 @@
 import type { NextConfig } from "next";
 
+// Content-Security-Policy built from every external origin the site uses.
+// Tightened per resource type so XSS has the smallest possible blast radius.
+const CSP = [
+  // Only load documents from ourselves
+  "default-src 'self'",
+
+  // Scripts: self + Next.js needs 'unsafe-inline' for its inline bootstrap
+  // chunks. 'unsafe-eval' is NOT included — no eval() allowed.
+  "script-src 'self' 'unsafe-inline' https://www.instagram.com https://platform.twitter.com",
+
+  // Styles: self + inline (Next.js injects critical CSS inline)
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+
+  // Images from every CDN the site references
+  [
+    "img-src 'self' data: blob:",
+    "https://res.cloudinary.com",
+    "https://*.cloudinary.com",
+    "https://images.unsplash.com",
+    "https://*.supabase.co",
+    "https://finishmedia.org",
+    "https://*.finishmedia.org",
+    "https://framerusercontent.com",
+    "https://*.framerusercontent.com",
+    "https://lh3.googleusercontent.com",
+    "https://i.ytimg.com",
+    "https://*.cdninstagram.com",
+  ].join(" "),
+
+  // Fonts
+  "font-src 'self' https://fonts.gstatic.com data:",
+
+  // API / fetch destinations
+  [
+    "connect-src 'self'",
+    "https://*.supabase.co",
+    "https://api.resend.com",
+    "https://res.cloudinary.com",
+    "https://*.cloudinary.com",
+    "https://finishmedia.org",
+  ].join(" "),
+
+  // Embeds (Spotify, YouTube, Instagram, Twitter)
+  [
+    "frame-src",
+    "https://open.spotify.com",
+    "https://www.youtube.com",
+    "https://youtube.com",
+    "https://www.instagram.com",
+    "https://platform.twitter.com",
+    "https://heyzine.com",
+  ].join(" "),
+
+  // Media (audio / video)
+  [
+    "media-src 'self'",
+    "https://res.cloudinary.com",
+    "https://*.cloudinary.com",
+    "https://open.spotify.com",
+  ].join(" "),
+
+  // Block all object/embed elements
+  "object-src 'none'",
+
+  // Prevent the page being framed by other origins
+  "frame-ancestors 'self'",
+
+  // Force HTTPS upgrades for any mixed-content slips
+  "upgrade-insecure-requests",
+].join("; ");
+
 const nextConfig: NextConfig = {
   // Ensure Turbopack uses this project as the root (silences multi-lockfile warning)
   // @ts-ignore - `turbopack` may not be in the NextConfig type yet
@@ -18,6 +89,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          { key: "Content-Security-Policy", value: CSP },
           { key: "X-DNS-Prefetch-Control", value: "on" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
