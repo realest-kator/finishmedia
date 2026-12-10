@@ -2,8 +2,12 @@ import fs from "fs";
 import path from "path";
 
 const EXPORT_PATH = path.resolve(process.cwd(), "..", "finishmedia-wp-export.json");
-const SEED_SQL_PATH = path.resolve(process.cwd(), "supabase_finishmedia_seed.sql");
+const SEED_SQL_PATH = path.resolve(process.cwd(), "supabase", "seed.sql");
 const DATA_TS_PATH = path.resolve(process.cwd(), "app", "data", "finishmedia.ts");
+
+// Pass --sync-data to ALSO regenerate the fallback data in
+// app/data/finishmedia.ts. By default only the SQL seed is written.
+const SYNC_DATA = process.argv.includes("--sync-data");
 
 const raw = fs.readFileSync(EXPORT_PATH, "utf8");
 const data = JSON.parse(raw);
@@ -244,7 +248,7 @@ const sqlLines = [
   "-- ════════════════════════════════════════════════════════════════",
   "-- FINISH MEDIA — SUPABASE SEED DATA",
   `-- Synced from WordPress export (${data.exported_at || new Date().toISOString()})`,
-  "-- Run AFTER supabase_finishmedia_schema.sql in the Supabase SQL Editor.",
+  "-- Run AFTER supabase/schema.sql in the Supabase SQL Editor.",
   "-- ════════════════════════════════════════════════════════════════",
   "",
   "-- TALENTS",
@@ -278,30 +282,41 @@ for (const g of gallery) {
   );
 }
 
+// Settings row required by the admin settings API and keepalive check.
+sqlLines.push(
+  "",
+  "-- SETTINGS",
+  "INSERT INTO public.fm_settings (id, settings) VALUES ('finishmedia', '{}'::JSONB) ON CONFLICT (id) DO NOTHING;"
+);
+
 fs.writeFileSync(SEED_SQL_PATH, sqlLines.join("\n") + "\n", "utf8");
 console.log(`Wrote ${SEED_SQL_PATH}: ${talents.length} talents, ${events.length} events, ${promotions.length} promotions, ${gallery.length} gallery items.`);
 
-// Update app/data/finishmedia.ts by replacing INITIAL_TALENTS..INITIAL_GALLERY block
-const tsSrc = fs.readFileSync(DATA_TS_PATH, "utf8");
-const startMarker = "export const INITIAL_TALENTS: Talent[] = [";
-const endMarker = "export const INITIAL_BLOG_POSTS: BlogPost[] = [";
+if (SYNC_DATA) {
+  // Update app/data/finishmedia.ts by replacing INITIAL_TALENTS..INITIAL_GALLERY block
+  const tsSrc = fs.readFileSync(DATA_TS_PATH, "utf8");
+  const startMarker = "export const INITIAL_TALENTS: Talent[] = [";
+  const endMarker = "export const INITIAL_BLOG_POSTS: BlogPost[] = [";
 
-const startIdx = tsSrc.indexOf(startMarker);
-const endIdx = tsSrc.indexOf(endMarker);
+  const startIdx = tsSrc.indexOf(startMarker);
+  const endIdx = tsSrc.indexOf(endMarker);
 
-if (startIdx === -1 || endIdx === -1) {
-  throw new Error("Could not locate INITIAL_TALENTS / INITIAL_BLOG_POSTS markers in finishmedia.ts");
+  if (startIdx === -1 || endIdx === -1) {
+    throw new Error("Could not locate INITIAL_TALENTS / INITIAL_BLOG_POSTS markers in finishmedia.ts");
+  }
+
+  const stripUndefined = (arr) =>
+    arr.map((obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)));
+
+  const replacement =
+    `export const INITIAL_TALENTS: Talent[] = ${JSON.stringify(stripUndefined(talents), null, 2)};\n\n` +
+    `export const INITIAL_EVENTS: EventItem[] = ${JSON.stringify(stripUndefined(events), null, 2)};\n\n` +
+    `export const INITIAL_PROMOTIONS: Promotion[] = ${JSON.stringify(stripUndefined(promotions), null, 2)};\n\n` +
+    `export const INITIAL_GALLERY: GalleryItem[] = ${JSON.stringify(stripUndefined(gallery), null, 2)};\n\n`;
+
+  const updatedTs = tsSrc.slice(0, startIdx) + replacement + tsSrc.slice(endIdx);
+  fs.writeFileSync(DATA_TS_PATH, updatedTs, "utf8");
+  console.log(`Updated ${DATA_TS_PATH} with synced WordPress data.`);
+} else {
+  console.log("Skipped app/data/finishmedia.ts update (pass --sync-data to include it).");
 }
-
-const stripUndefined = (arr) =>
-  arr.map((obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)));
-
-const replacement =
-  `export const INITIAL_TALENTS: Talent[] = ${JSON.stringify(stripUndefined(talents), null, 2)};\n\n` +
-  `export const INITIAL_EVENTS: EventItem[] = ${JSON.stringify(stripUndefined(events), null, 2)};\n\n` +
-  `export const INITIAL_PROMOTIONS: Promotion[] = ${JSON.stringify(stripUndefined(promotions), null, 2)};\n\n` +
-  `export const INITIAL_GALLERY: GalleryItem[] = ${JSON.stringify(stripUndefined(gallery), null, 2)};\n\n`;
-
-const updatedTs = tsSrc.slice(0, startIdx) + replacement + tsSrc.slice(endIdx);
-fs.writeFileSync(DATA_TS_PATH, updatedTs, "utf8");
-console.log(`Updated ${DATA_TS_PATH} with synced WordPress data.`);

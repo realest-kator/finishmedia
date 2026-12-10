@@ -158,62 +158,86 @@ export default function AdminShell({ email, role, onSignOut }: AdminShellProps) 
   const [tab, setTab] = useState("overview");
 
   return (
-    <div className="min-h-screen bg-[#f9f9f9]">
-      <header className="bg-[#1a1a1a] text-white">
-        <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-5 flex flex-wrap items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#f9f9f9] flex flex-col lg:flex-row">
+      <aside className="bg-[#1a1a1a] text-white lg:min-h-screen lg:w-64 shrink-0 flex flex-col">
+        <div className="px-5 py-5 flex items-center justify-between lg:justify-start lg:gap-4">
           <div className="flex items-center gap-4">
             <span className="font-display text-xl font-semibold">
               Finish<span className="text-[#F24E1E]">Media</span>
             </span>
-            <span className="hidden sm:inline text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5A623]">
+            <span className="hidden lg:inline text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5A623]">
               Admin Portal
             </span>
           </div>
-          <div className="flex items-center gap-4 text-xs">
-            <span className="hidden sm:inline text-white/60">
-              {email} · {role}
-            </span>
-            <Link
-              href="/"
-              target="_blank"
-              className="inline-flex items-center gap-1.5 text-white/80 hover:text-[#F5A623] transition-colors"
-            >
-              View Site
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 text-white/80 hover:text-[#F5A623] transition-colors cursor-pointer"
-            >
-              Sign Out
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
-          </div>
         </div>
 
-        <div className="border-t border-white/10">
-          <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 flex gap-1 overflow-x-auto no-scrollbar">
+        <div className="border-t border-white/10 lg:border-t-0 flex-1 flex flex-col">
+          <nav className="flex lg:flex-col gap-1 overflow-x-auto no-scrollbar lg:overflow-visible px-2 py-2 lg:py-4">
             {TABS.map((t) => (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => setTab(t.key)}
-                className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                className={`text-left px-4 py-3 text-sm font-medium whitespace-nowrap lg:border-l-4 border-b-2 lg:border-b-0 transition-colors cursor-pointer ${
                   tab === t.key
-                    ? "border-[#F24E1E] text-white"
-                    : "border-transparent text-white/60 hover:text-white"
+                    ? "border-[#F24E1E] bg-white/5 text-white"
+                    : "border-transparent text-white/60 hover:text-white hover:bg-white/5"
                 }`}
               >
                 {t.label}
               </button>
             ))}
+          </nav>
+
+          <div className="mt-auto hidden lg:block border-t border-white/10 px-5 py-4 text-xs text-white/60">
+            <p className="truncate mb-3">{email} · {role}</p>
+            <div className="flex flex-col gap-3">
+              <Link
+                href="/"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 text-white/80 hover:text-[#F5A623] transition-colors"
+              >
+                View Site
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="inline-flex items-center gap-1.5 text-white/80 hover:text-[#F5A623] transition-colors cursor-pointer"
+              >
+                Sign Out
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
-      </header>
+      </aside>
 
-      <main className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-12">
-        {tab === "overview" && <AdminOverview />}
+      <main className="flex-1 min-w-0">
+        <div className="flex items-center justify-end gap-4 px-5 sm:px-8 py-4 text-xs">
+          <span className="lg:hidden text-black/60">
+            {email} · {role}
+          </span>
+          <Link
+            href="/"
+            target="_blank"
+            className="lg:hidden inline-flex items-center gap-1.5 text-black/70 hover:text-[#F24E1E] transition-colors"
+          >
+            View Site
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="lg:hidden inline-flex items-center gap-1.5 text-black/70 hover:text-[#F24E1E] transition-colors cursor-pointer"
+          >
+            Sign Out
+            <LogOut className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="px-5 sm:px-8 lg:px-12 py-8 sm:py-12">
+          {tab === "overview" && <AdminOverview />}
 
         {tab === "talents" && (
           <AdminResourcePanel
@@ -268,6 +292,7 @@ export default function AdminShell({ email, role, onSignOut }: AdminShellProps) 
         {tab === "inbox" && <AdminInboxPanel />}
 
         {tab === "settings" && <AdminSettingsPanel />}
+        </div>
       </main>
     </div>
   );
