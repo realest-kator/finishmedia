@@ -37,7 +37,7 @@ cloudinary.config({
 
 const TARGET_FILES = [
   path.resolve(process.cwd(), "app", "data", "finishmedia.ts"),
-  path.resolve(process.cwd(), "supabase_finishmedia_seed.sql"),
+  path.resolve(process.cwd(), "supabase", "seed.sql"),
 ];
 
 const WP_URL_RE = /https:\/\/finishmedia\.org\/wp-content\/uploads\/[^\s"'`)]+/g;
