@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Finish Media">
+  <defs>
+    <linearGradient id="fmGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5A623"/>
+      <stop offset="55%" stop-color="#F24E1E"/>
+      <stop offset="100%" stop-color="#FF2D55"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#FAFAFA"/>
+  <g fill="url(#fmGradient)">
+    <rect x="124" y="92" width="78" height="328" rx="8"/>
+    <rect x="124" y="92" width="264" height="78" rx="8"/>
+    <rect x="124" y="212" width="204" height="74" rx="8"/>
+  </g>
+  <circle cx="360" cy="386" r="34" fill="#FF2D55"/>
+</svg>

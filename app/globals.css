@@ -1,0 +1,123 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap");
+@import "tailwindcss";
+
+/* ════════════════════════════════════════════════════════════════
+   FINISH MEDIA — EDITORIAL DESIGN SYSTEM
+   Anti-cliché. 0px radius. No gradients. No glow. No orange.
+   ════════════════════════════════════════════════════════════════ */
+
+:root {
+  --fm-void: #050505;
+  --fm-base: #0d0d0d;
+  --fm-surface: #111111;
+  --fm-line: #1e1e1e;
+  --fm-gold: #e2b742;
+  --fm-white: #ffffff;
+  --fm-muted: #6b6b6b;
+  --fm-dim: #3a3a3a;
+}
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  --font-display: var(--font-barlow-condensed), "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+.font-display {
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+.fm-hero-diagonal {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 1px,
+    rgba(30, 30, 30, 0.3) 1px,
+    rgba(30, 30, 30, 0.3) 2px
+  );
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--fm-void);
+  }
+
+  body {
+    background-color: var(--fm-void);
+    color: var(--fm-muted);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    min-height: 100vh;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fm-gold);
+    outline-offset: 2px;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fmRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fmRevealClip {
+  from {
+    opacity: 0;
+    clip-path: inset(12% 0 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.fm-reveal-up {
+  animation: fmRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fm-reveal-clip {
+  animation: fmRevealClip 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fm-reveal-up,
+  .fm-reveal-clip {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
