@@ -40,7 +40,7 @@ export function getCloudinaryOptimizedUrl(publicIdOrUrl: string, options?: { wid
 /**
  * Server-side upload function for image assets
  */
-export async function uploadImageToCloudinary(fileBase64: string, folder = 'cfrank_group') {
+export async function uploadImageToCloudinary(fileBase64: string, folder = 'finish_media/images') {
   const instance = getCloudinary();
   if (!process.env.CLOUDINARY_API_SECRET) {
     console.warn('[Cloudinary] CLOUDINARY_API_SECRET missing. Returning uploaded image data URL directly.');
@@ -72,7 +72,7 @@ export async function uploadImageToCloudinary(fileBase64: string, folder = 'cfra
 
 /**
  * List media resources from Cloudinary for admin media library
- * Queries all uploaded assets across folders (anambra_best_door, cfrank_group, etc.)
+ * Queries all uploaded assets across the account's folders
  */
 export async function listCloudinaryMedia(options?: {
   max_results?: number;
