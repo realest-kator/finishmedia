@@ -233,6 +233,23 @@ const gallery = (data.content?.gallery || [])
     };
   });
 
+// Default site settings (mirrors DEFAULT_SETTINGS in app/data/finishmedia.ts).
+const DEFAULT_SETTINGS = {
+  hero_headline: "Your Number 1 Talent Management Platform",
+  hero_subtext:
+    "Representing elite musicians, dancers, actors, models, and creative artists. We bring exceptional talent closer to global opportunities.",
+  manifesto:
+    "Finish Media is a full-service talent management agency dedicated to discovering, developing, and deploying exceptional creative talent across global stages. From roster management to event production, promotions, and ambassadorial partnerships, we are the bridge between talent and opportunity.",
+  instagram_url: "https://www.instagram.com/finish_media",
+  facebook_url: "https://www.facebook.com/finishmedia",
+  youtube_url: "https://www.youtube.com/@finishmedia",
+  twitter_url: "https://twitter.com/finish_media",
+};
+
+function sqlJson(val) {
+  return `'${JSON.stringify(val).replace(/'/g, "''")}'::JSONB`;
+}
+
 // Helper to escape SQL strings
 function sqlStr(val) {
   if (val === undefined || val === null || val === "") return "NULL";
@@ -282,11 +299,12 @@ for (const g of gallery) {
   );
 }
 
-// Settings row required by the admin settings API and keepalive check.
+// Settings row required by the admin settings API and keepalive check,
+// seeded with the default site settings.
 sqlLines.push(
   "",
   "-- SETTINGS",
-  "INSERT INTO public.fm_settings (id, settings) VALUES ('finishmedia', '{}'::JSONB) ON CONFLICT (id) DO NOTHING;"
+  `INSERT INTO public.fm_settings (id, settings) VALUES ('finishmedia', ${sqlJson(DEFAULT_SETTINGS)}) ON CONFLICT (id) DO NOTHING;`
 );
 
 fs.writeFileSync(SEED_SQL_PATH, sqlLines.join("\n") + "\n", "utf8");
