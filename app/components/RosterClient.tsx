@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import TalentCard from "./TalentCard";
+import { StaggerContainer, ScaleReveal } from "./motion";
 import type { Talent } from "@/lib/types";
 
 interface RosterClientProps {
@@ -46,11 +47,13 @@ export default function RosterClient({ talents }: RosterClientProps) {
           No talents in this category yet.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <StaggerContainer stagger={0.07} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((talent) => (
-            <TalentCard key={talent.id} talent={talent} />
+            <ScaleReveal key={talent.id}>
+              <TalentCard talent={talent} />
+            </ScaleReveal>
           ))}
-        </div>
+        </StaggerContainer>
       )}
     </div>
   );

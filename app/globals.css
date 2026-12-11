@@ -122,6 +122,16 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Event body HTML prose */
 .prose-fm img { width: 100%; height: auto; display: block; }
 .prose-fm p { color: #9B9B9B; font-size: 0.95rem; line-height: 1.75; margin-bottom: 1rem; font-weight: 300; }

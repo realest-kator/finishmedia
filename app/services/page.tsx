@@ -4,6 +4,18 @@ import { ArrowRight, Users, TrendingUp, Calendar, Handshake, Truck, Mic2, Camera
 import PageHero from "@/app/components/PageHero";
 import SectionHeader from "@/app/components/SectionHeader";
 import { SERVICES } from "@/app/data/finishmedia";
+import { FadeUp } from "@/app/components/motion";
+import {
+  AnimatedServicesGrid,
+  AnimatedServicesGridItem,
+  AnimatedTalentTypesGrid,
+  AnimatedTalentTypeItem,
+  AnimatedDetailRow,
+  AnimatedProcessGrid,
+  AnimatedProcessItem,
+  AnimatedTestimonialsGrid,
+  AnimatedTestimonialCard,
+} from "@/app/components/ServicesAnimated";
 
 export const dynamic = "force-dynamic";
 
@@ -160,79 +172,85 @@ export default function ServicesPage() {
       {/* Core Services grid */}
       <section className="bg-[#050505]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 space-y-10">
-          <SectionHeader
-            eyebrow="Core Services"
-            title="Five disciplines, one standard of excellence"
-            description="Every service below is delivered by the same accountable team, with the same attention to detail."
-          />
-          <div className="grid grid-cols-1 lg:grid-cols-3 border-t border-l border-[#1E1E1E]">
+          <FadeUp>
+            <SectionHeader
+              eyebrow="Core Services"
+              title="Five disciplines, one standard of excellence"
+              description="Every service below is delivered by the same accountable team, with the same attention to detail."
+            />
+          </FadeUp>
+          <AnimatedServicesGrid>
             {SERVICES.map((service) => {
               const Icon = ICONS[service.icon] || Users;
               return (
-                <div
-                  key={service.id}
-                  className={`px-10 py-12 border-r border-b border-[#1E1E1E] transition-colors ${
-                    service.isLogistics
-                      ? "bg-[#E2B742]/[0.045] border-l-2 border-l-[#E2B742]/35 hover:bg-[#E2B742]/[0.08]"
-                      : "bg-[#050505] hover:bg-[#E2B742]/[0.025]"
-                  }`}
-                >
-                  {service.isLogistics ? (
-                    <img src="/images/finishmedia/finish-logistics-logo.png" alt="Finish Logistics" className="h-8 w-auto object-contain mb-7" />
-                  ) : (
-                    <Icon className="w-[34px] h-[34px] text-[#E2B742] mb-7" />
-                  )}
-                  <h3 className="font-display text-[1.6rem] font-extrabold uppercase tracking-[0.5px] text-white mb-3.5">
-                    {service.title}
-                  </h3>
-                  <p className="text-[0.88rem] font-light text-[#6B6B6B] leading-[1.75]">
-                    {service.description}
-                  </p>
-                </div>
+                <AnimatedServicesGridItem key={service.id}>
+                  <div
+                    className={`px-10 py-12 border-r border-b border-[#1E1E1E] transition-colors ${
+                      service.isLogistics
+                        ? "bg-[#E2B742]/[0.045] border-l-2 border-l-[#E2B742]/35 hover:bg-[#E2B742]/[0.08]"
+                        : "bg-[#050505] hover:bg-[#E2B742]/[0.025]"
+                    }`}
+                  >
+                    {service.isLogistics ? (
+                      <img src="/images/finishmedia/finish-logistics-logo.png" alt="Finish Logistics" className="h-8 w-auto object-contain mb-7" />
+                    ) : (
+                      <Icon className="w-[34px] h-[34px] text-[#E2B742] mb-7" />
+                    )}
+                    <h3 className="font-display text-[1.6rem] font-extrabold uppercase tracking-[0.5px] text-white mb-3.5">
+                      {service.title}
+                    </h3>
+                    <p className="text-[0.88rem] font-light text-[#6B6B6B] leading-[1.75]">
+                      {service.description}
+                    </p>
+                  </div>
+                </AnimatedServicesGridItem>
               );
             })}
-          </div>
+          </AnimatedServicesGrid>
         </div>
       </section>
 
       {/* Talent types */}
       <section className="bg-[#0D0D0D] border-y border-[#1E1E1E]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 space-y-10">
-          <SectionHeader
-            eyebrow="What We Do"
-            title="Drawing attention to your brand."
-            description="Access to the full spectrum of creative and entertainment talent, all managed under one roof."
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#1E1E1E]">
+          <FadeUp>
+            <SectionHeader
+              eyebrow="What We Do"
+              title="Drawing attention to your brand."
+              description="Access to the full spectrum of creative and entertainment talent, all managed under one roof."
+            />
+          </FadeUp>
+          <AnimatedTalentTypesGrid>
             {TALENT_TYPES.map((t) => (
-              <div
-                key={t.title}
-                className="px-8 py-10 border-r border-b border-[#1E1E1E] bg-[#0D0D0D] hover:bg-[#E2B742]/[0.025] transition-colors"
-              >
-                <t.icon className="w-7 h-7 text-[#E2B742] mb-5" />
-                <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.5px] text-white mb-2">
-                  {t.title}
-                </h3>
-                <p className="text-sm font-light text-[#6B6B6B] leading-relaxed">{t.desc}</p>
-              </div>
+              <AnimatedTalentTypeItem key={t.title}>
+                <div className="px-8 py-10 border-r border-b border-[#1E1E1E] bg-[#0D0D0D] hover:bg-[#E2B742]/[0.025] transition-colors">
+                  <t.icon className="w-7 h-7 text-[#E2B742] mb-5" />
+                  <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.5px] text-white mb-2">
+                    {t.title}
+                  </h3>
+                  <p className="text-sm font-light text-[#6B6B6B] leading-relaxed">{t.desc}</p>
+                </div>
+              </AnimatedTalentTypeItem>
             ))}
-          </div>
+          </AnimatedTalentTypesGrid>
         </div>
       </section>
 
       {/* In Detail */}
       <section className="bg-[#050505] border-b border-[#1E1E1E]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 space-y-14">
-          <SectionHeader
-            eyebrow="In Detail"
-            title="What you actually get"
-            description="No vague promises. Here is what is included when you engage Finish Media."
-          />
+          <FadeUp>
+            <SectionHeader
+              eyebrow="In Detail"
+              title="What you actually get"
+              description="No vague promises. Here is what is included when you engage Finish Media."
+            />
+          </FadeUp>
           {SERVICES.map((service, index) => {
             const Icon = ICONS[service.icon] || Users;
             const detail = DETAILS[service.id];
             return (
-              <div
+              <AnimatedDetailRow
                 key={service.id}
                 className="grid lg:grid-cols-[1fr_1.6fr] gap-8 lg:gap-16 items-start pb-10 border-b border-[#1E1E1E] last:border-b-0 last:pb-0"
               >
@@ -267,7 +285,7 @@ export default function ServicesPage() {
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
-              </div>
+              </AnimatedDetailRow>
             );
           })}
         </div>
@@ -277,25 +295,29 @@ export default function ServicesPage() {
       <section className="bg-[#050505] text-white border-b border-[#1E1E1E]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 space-y-12">
           <div className="grid lg:grid-cols-[1fr_2fr] gap-8 lg:gap-16">
-            <div>
-              <p className="font-display text-[11px] font-bold uppercase tracking-[0.25em] text-[#E2B742]">
-                How We Work
-              </p>
-              <h2 className="font-display text-4xl sm:text-5xl font-black uppercase mt-4 leading-[1.02]">
-                A process you can
-                <br />
-                actually follow
-              </h2>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-x-10 gap-y-8">
+            <FadeUp>
+              <div>
+                <p className="font-display text-[11px] font-bold uppercase tracking-[0.25em] text-[#E2B742]">
+                  How We Work
+                </p>
+                <h2 className="font-display text-4xl sm:text-5xl font-black uppercase mt-4 leading-[1.02]">
+                  A process you can
+                  <br />
+                  actually follow
+                </h2>
+              </div>
+            </FadeUp>
+            <AnimatedProcessGrid>
               {PROCESS.map((p) => (
-                <div key={p.step} className="space-y-2 border-l border-[#1E1E1E] pl-5">
-                  <p className="font-display text-xs font-bold tracking-[0.2em] text-[#E2B742]">{p.step}</p>
-                  <h3 className="font-display text-2xl font-extrabold uppercase text-white">{p.title}</h3>
-                  <p className="text-sm font-light text-[#6B6B6B] leading-relaxed">{p.text}</p>
-                </div>
+                <AnimatedProcessItem key={p.step}>
+                  <div className="space-y-2 border-l border-[#1E1E1E] pl-5">
+                    <p className="font-display text-xs font-bold tracking-[0.2em] text-[#E2B742]">{p.step}</p>
+                    <h3 className="font-display text-2xl font-extrabold uppercase text-white">{p.title}</h3>
+                    <p className="text-sm font-light text-[#6B6B6B] leading-relaxed">{p.text}</p>
+                  </div>
+                </AnimatedProcessItem>
               ))}
-            </div>
+            </AnimatedProcessGrid>
           </div>
         </div>
       </section>
@@ -303,61 +325,66 @@ export default function ServicesPage() {
       {/* Testimonials */}
       <section className="bg-[#0D0D0D] border-b border-[#1E1E1E]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 space-y-10">
-          <SectionHeader
-            eyebrow="Testimonials"
-            title="What they say about us"
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <FadeUp>
+            <SectionHeader
+              eyebrow="Testimonials"
+              title="What they say about us"
+            />
+          </FadeUp>
+          <AnimatedTestimonialsGrid>
             {TESTIMONIALS.map((t) => (
-              <div
-                key={t.name}
-                className="relative bg-[#111111] border border-[#1E1E1E] p-8 space-y-4 hover:border-[#E2B742]/40 transition-colors"
-              >
-                <div className="flex gap-1" aria-label="5 stars">
-                  {[...Array(5)].map((_, i) => (
-                    <svg key={i} className="w-4 h-4 text-[#E2B742]" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                    </svg>
-                  ))}
+              <AnimatedTestimonialCard key={t.name}>
+                <div className="relative bg-[#111111] border border-[#1E1E1E] p-8 space-y-4 hover:border-[#E2B742]/40 transition-colors">
+                  <div className="flex gap-1" aria-label="5 stars">
+                    {[...Array(5)].map((_, i) => (
+                      <svg key={i} className="w-4 h-4 text-[#E2B742]" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                      </svg>
+                    ))}
+                  </div>
+                  <p className="text-sm font-light text-white/75 leading-relaxed italic">
+                    &ldquo;{t.text}&rdquo;
+                  </p>
+                  <div className="pt-2 border-t border-[#1E1E1E]">
+                    <p className="font-display text-sm font-bold uppercase text-white">{t.name}</p>
+                    <p className="text-xs text-[#6B6B6B] mt-0.5">{t.role}</p>
+                  </div>
+                  <span className="absolute bottom-4 right-6 font-display text-7xl font-black text-[#E2B742]/[0.07] leading-none select-none" aria-hidden="true">&ldquo;</span>
                 </div>
-                <p className="text-sm font-light text-white/75 leading-relaxed italic">
-                  &ldquo;{t.text}&rdquo;
-                </p>
-                <div className="pt-2 border-t border-[#1E1E1E]">
-                  <p className="font-display text-sm font-bold uppercase text-white">{t.name}</p>
-                  <p className="text-xs text-[#6B6B6B] mt-0.5">{t.role}</p>
-                </div>
-                <span className="absolute bottom-4 right-6 font-display text-7xl font-black text-[#E2B742]/[0.07] leading-none select-none" aria-hidden="true">&ldquo;</span>
-              </div>
+              </AnimatedTestimonialCard>
             ))}
-          </div>
+          </AnimatedTestimonialsGrid>
         </div>
       </section>
 
       {/* CTA */}
       <section className="bg-[#0D0D0D]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 text-center space-y-6">
-          <SectionHeader
-            eyebrow="Get Started"
-            title="Tell us what you need"
-            description="Share the brief and we will come back with a plan, a timeline and a number."
-            align="center"
-          />
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 px-9 py-[15px] bg-[#E2B742] border border-[#E2B742] text-[#050505] hover:bg-[#050505] hover:text-[#E2B742] font-display text-[0.8rem] font-bold uppercase tracking-[3px] transition-colors"
-            >
-              Book Talent
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/partner"
-              className="inline-flex items-center gap-2 px-9 py-[15px] border border-[#1E1E1E] text-[#6B6B6B] hover:border-white hover:text-white font-display text-[0.8rem] font-bold uppercase tracking-[3px] transition-colors"
-            >
-              Partner With Us
-            </Link>
-          </div>
+          <FadeUp>
+            <SectionHeader
+              eyebrow="Get Started"
+              title="Tell us what you need"
+              description="Share the brief and we will come back with a plan, a timeline and a number."
+              align="center"
+            />
+          </FadeUp>
+          <FadeUp delay={0.1}>
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 px-9 py-[15px] bg-[#E2B742] border border-[#E2B742] text-[#050505] hover:bg-[#050505] hover:text-[#E2B742] font-display text-[0.8rem] font-bold uppercase tracking-[3px] transition-colors"
+              >
+                Book Talent
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/partner"
+                className="inline-flex items-center gap-2 px-9 py-[15px] border border-[#1E1E1E] text-[#6B6B6B] hover:border-white hover:text-white font-display text-[0.8rem] font-bold uppercase tracking-[3px] transition-colors"
+              >
+                Partner With Us
+              </Link>
+            </div>
+          </FadeUp>
         </div>
       </section>
     </>

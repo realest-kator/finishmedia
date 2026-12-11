@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Play, X, ExternalLink } from "lucide-react";
+import { StaggerContainer, ScaleReveal } from "./motion";
 import type { GalleryItem } from "@/lib/types";
 
 interface GalleryGridProps {
@@ -53,7 +54,7 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
           No items in this category yet.
         </p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <StaggerContainer stagger={0.06} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {visible.map((item, index) => {
             const isDirectVideo =
               Boolean(item.video_url) &&
@@ -63,67 +64,68 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
               index === 0 ? "sm:col-span-2 aspect-[16/10]" : "aspect-[4/5]";
 
             return (
-              <figure
-                key={item.id}
-                className={`group relative overflow-hidden bg-[#111111] border border-[#1E1E1E] hover:border-[#E2B742]/70 transition-colors ${spanClass}`}
-              >
-                {isDirectVideo ? (
-                  <video
-                    src={item.video_url}
-                    poster={item.image_url}
-                    muted
-                    loop
-                    playsInline
-                    controls
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                ) : isExternalVideo ? (
-                  <a
-                    href={item.video_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="absolute inset-0 block"
-                  >
-                    <img
-                      src={item.image_url}
-                      alt={item.title || "Finish Media gallery"}
-                      loading="lazy"
-                      className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
+              <ScaleReveal key={item.id} className={spanClass}>
+                <figure
+                  className={`group relative overflow-hidden bg-[#111111] border border-[#1E1E1E] hover:border-[#E2B742]/70 transition-colors w-full h-full`}
+                >
+                  {isDirectVideo ? (
+                    <video
+                      src={item.video_url}
+                      poster={item.image_url}
+                      muted
+                      loop
+                      playsInline
+                      controls
+                      className="absolute inset-0 w-full h-full object-cover"
                     />
-                    <span className="absolute top-4 right-4 w-10 h-10 bg-[#050505]/90 border border-[#E2B742] text-[#E2B742] flex items-center justify-center">
-                      <Play className="w-4 h-4 fill-current" />
-                    </span>
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setLightbox(item)}
-                    className="absolute inset-0 block w-full h-full cursor-zoom-in text-left"
-                    aria-label={item.title || "View image"}
-                  >
-                    <img
-                      src={item.image_url}
-                      alt={item.title || "Finish Media gallery"}
-                      loading="lazy"
-                      className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
-                    />
-                  </button>
-                )}
-
-                <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent pt-12">
-                  <p className="font-display text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E2B742]">
-                    {item.category}
-                  </p>
-                  {item.title && (
-                    <p className="font-display text-lg font-bold uppercase tracking-wide text-white mt-0.5">
-                      {item.title}
-                    </p>
+                  ) : isExternalVideo ? (
+                    <a
+                      href={item.video_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="absolute inset-0 block"
+                    >
+                      <img
+                        src={item.image_url}
+                        alt={item.title || "Finish Media gallery"}
+                        loading="lazy"
+                        className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <span className="absolute top-4 right-4 w-10 h-10 bg-[#050505]/90 border border-[#E2B742] text-[#E2B742] flex items-center justify-center">
+                        <Play className="w-4 h-4 fill-current" />
+                      </span>
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setLightbox(item)}
+                      className="absolute inset-0 block w-full h-full cursor-zoom-in text-left"
+                      aria-label={item.title || "View image"}
+                    >
+                      <img
+                        src={item.image_url}
+                        alt={item.title || "Finish Media gallery"}
+                        loading="lazy"
+                        className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
+                      />
+                    </button>
                   )}
-                </figcaption>
-              </figure>
+
+                  <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent pt-12">
+                    <p className="font-display text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E2B742]">
+                      {item.category}
+                    </p>
+                    {item.title && (
+                      <p className="font-display text-lg font-bold uppercase tracking-wide text-white mt-0.5">
+                        {item.title}
+                      </p>
+                    )}
+                  </figcaption>
+                </figure>
+              </ScaleReveal>
             );
           })}
-        </div>
+        </StaggerContainer>
       )}
 
       {/* Lightbox */}

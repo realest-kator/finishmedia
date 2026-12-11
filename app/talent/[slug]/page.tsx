@@ -12,6 +12,18 @@ import {
 import { getTalentBySlug, getTalents } from "@/lib/finishMediaData";
 import { getSpotifyEmbedUrl, getEmbedPlatformLabel } from "@/lib/mediaEmbed";
 import TalentCard from "@/app/components/TalentCard";
+import {
+  AnimatedCoverImage,
+  AnimatedSector,
+  AnimatedName,
+  AnimatedTagline,
+  AnimatedBio,
+  AnimatedSocialRow,
+  AnimatedEmbedPlayer,
+  AnimatedBookingCta,
+  AnimatedRelatedGrid,
+  AnimatedRelatedCard,
+} from "@/app/components/TalentProfileAnimated";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +89,8 @@ export default async function TalentProfilePage({
       <section className="bg-[#050505]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-14 lg:py-20">
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-14">
-            <div className="relative aspect-[4/5] bg-[#111111] border border-[#1E1E1E] overflow-hidden">
+            {/* Cover image */}
+            <AnimatedCoverImage>
               {talent.cover_image && (
                 <img
                   src={talent.cover_image}
@@ -85,128 +98,145 @@ export default async function TalentProfilePage({
                   className="w-full h-full object-cover"
                 />
               )}
-            </div>
+            </AnimatedCoverImage>
 
+            {/* Profile info */}
             <div className="space-y-6 lg:space-y-8 flex flex-col justify-center">
               <div className="space-y-3">
                 {talent.sector && (
-                  <p className="font-display text-[11px] font-bold uppercase tracking-[0.25em] text-[#E2B742]">
-                    {talent.sector}
-                  </p>
+                  <AnimatedSector>
+                    <p className="font-display text-[11px] font-bold uppercase tracking-[0.25em] text-[#E2B742]">
+                      {talent.sector}
+                    </p>
+                  </AnimatedSector>
                 )}
-                <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-black uppercase tracking-[-0.5px] text-white leading-[0.95]">
-                  {talent.name}
-                </h1>
+                <AnimatedName>
+                  <h1 className="font-display text-5xl sm:text-6xl lg:text-[4.5rem] font-black uppercase tracking-[-0.5px] text-white leading-[0.95]">
+                    {talent.name}
+                  </h1>
+                </AnimatedName>
                 {talent.card_tagline && (
-                  <p className="font-display text-lg font-semibold uppercase tracking-wider text-[#E2B742]">
-                    {talent.card_tagline}
-                  </p>
+                  <AnimatedTagline>
+                    <p className="font-display text-lg font-semibold uppercase tracking-wider text-[#E2B742]">
+                      {talent.card_tagline}
+                    </p>
+                  </AnimatedTagline>
                 )}
                 {talent.profile_subtitle && (
-                  <p className="text-base font-light text-[#9B9B9B] leading-relaxed whitespace-pre-line pt-2">
-                    {talent.profile_subtitle}
-                  </p>
+                  <AnimatedBio>
+                    <p className="text-base font-light text-[#9B9B9B] leading-relaxed whitespace-pre-line pt-2">
+                      {talent.profile_subtitle}
+                    </p>
+                  </AnimatedBio>
                 )}
               </div>
 
-              <div className="flex items-center gap-3">
-                {talent.instagram_url && (
-                  <a
-                    href={talent.instagram_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-10 h-10 flex items-center justify-center border border-[#1E1E1E] hover:border-[#E2B742] hover:text-[#E2B742] text-[#6B6B6B] transition-colors"
-                    aria-label="Instagram"
-                  >
-                    <Instagram className="w-4 h-4" />
-                  </a>
-                )}
-                {talent.twitter_url && (
-                  <a
-                    href={talent.twitter_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-10 h-10 flex items-center justify-center border border-[#1E1E1E] hover:border-[#E2B742] hover:text-[#E2B742] text-[#6B6B6B] transition-colors"
-                    aria-label="Twitter"
-                  >
-                    <Twitter className="w-4 h-4" />
-                  </a>
-                )}
-                {talent.youtube_url && (
-                  <a
-                    href={talent.youtube_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-10 h-10 flex items-center justify-center border border-[#1E1E1E] hover:border-[#E2B742] hover:text-[#E2B742] text-[#6B6B6B] transition-colors"
-                    aria-label="YouTube"
-                  >
-                    <Youtube className="w-4 h-4" />
-                  </a>
-                )}
-                {talent.spotify_url && (
-                  <a
-                    href={talent.spotify_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-10 h-10 flex items-center justify-center border border-[#1E1E1E] hover:border-[#E2B742] hover:text-[#E2B742] text-[#6B6B6B] transition-colors"
-                    aria-label="Spotify"
-                  >
-                    <Music className="w-4 h-4" />
-                  </a>
-                )}
-              </div>
-
-              {talent.audio_embed_url ? (
-                <div className="border border-[#1E1E1E] bg-[#0D0D0D] p-4">
-                  <p className="font-display text-[11px] font-bold uppercase tracking-[2px] text-[#E2B742] mb-2">
-                    {getEmbedPlatformLabel(talent.audio_embed_url)}
-                  </p>
-                  <div
-                    dangerouslySetInnerHTML={{ __html: talent.audio_embed_url }}
-                  />
+              <AnimatedSocialRow>
+                <div className="flex items-center gap-3">
+                  {talent.instagram_url && (
+                    <a
+                      href={talent.instagram_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 flex items-center justify-center border border-[#1E1E1E] hover:border-[#E2B742] hover:text-[#E2B742] text-[#6B6B6B] transition-colors"
+                      aria-label="Instagram"
+                    >
+                      <Instagram className="w-4 h-4" />
+                    </a>
+                  )}
+                  {talent.twitter_url && (
+                    <a
+                      href={talent.twitter_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 flex items-center justify-center border border-[#1E1E1E] hover:border-[#E2B742] hover:text-[#E2B742] text-[#6B6B6B] transition-colors"
+                      aria-label="Twitter"
+                    >
+                      <Twitter className="w-4 h-4" />
+                    </a>
+                  )}
+                  {talent.youtube_url && (
+                    <a
+                      href={talent.youtube_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 flex items-center justify-center border border-[#1E1E1E] hover:border-[#E2B742] hover:text-[#E2B742] text-[#6B6B6B] transition-colors"
+                      aria-label="YouTube"
+                    >
+                      <Youtube className="w-4 h-4" />
+                    </a>
+                  )}
+                  {talent.spotify_url && (
+                    <a
+                      href={talent.spotify_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-10 h-10 flex items-center justify-center border border-[#1E1E1E] hover:border-[#E2B742] hover:text-[#E2B742] text-[#6B6B6B] transition-colors"
+                      aria-label="Spotify"
+                    >
+                      <Music className="w-4 h-4" />
+                    </a>
+                  )}
                 </div>
-              ) : spotifyEmbed ? (
-                <div className="border border-[#1E1E1E] bg-[#0D0D0D] p-4">
-                  <p className="font-display text-[11px] font-bold uppercase tracking-[2px] text-[#E2B742] mb-2">
-                    {getEmbedPlatformLabel(talent.spotify_url)}
-                  </p>
-                  <iframe
-                    src={spotifyEmbed}
-                    width="100%"
-                    height="152"
-                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                    loading="lazy"
-                    className="border-0"
-                    title={`${talent.name} on Spotify`}
-                  />
-                </div>
-              ) : null}
+              </AnimatedSocialRow>
 
-              <div className="pt-2">
-                {isExternalBooking ? (
-                  <a
-                    href={bookingHref}
-                    target={bookingHref.startsWith("http") ? "_blank" : undefined}
-                    rel={
-                      bookingHref.startsWith("http")
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
-                    className="inline-flex items-center gap-2 px-9 py-[15px] bg-[#E2B742] border border-[#E2B742] text-[#050505] hover:bg-[#050505] hover:text-[#E2B742] font-display text-[0.8rem] font-bold uppercase tracking-[3px] transition-colors"
-                  >
-                    Book {talent.name.split(" ")[0]}
-                    <ArrowRight className="w-4 h-4" />
-                  </a>
-                ) : (
-                  <Link
-                    href={bookingHref}
-                    className="inline-flex items-center gap-2 px-9 py-[15px] bg-[#E2B742] border border-[#E2B742] text-[#050505] hover:bg-[#050505] hover:text-[#E2B742] font-display text-[0.8rem] font-bold uppercase tracking-[3px] transition-colors"
-                  >
-                    Book {talent.name.split(" ")[0]}
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                )}
-              </div>
+              {(talent.audio_embed_url || spotifyEmbed) && (
+                <AnimatedEmbedPlayer>
+                  {talent.audio_embed_url ? (
+                    <div className="border border-[#1E1E1E] bg-[#0D0D0D] p-4">
+                      <p className="font-display text-[11px] font-bold uppercase tracking-[2px] text-[#E2B742] mb-2">
+                        {getEmbedPlatformLabel(talent.audio_embed_url)}
+                      </p>
+                      <div
+                        dangerouslySetInnerHTML={{ __html: talent.audio_embed_url }}
+                      />
+                    </div>
+                  ) : spotifyEmbed ? (
+                    <div className="border border-[#1E1E1E] bg-[#0D0D0D] p-4">
+                      <p className="font-display text-[11px] font-bold uppercase tracking-[2px] text-[#E2B742] mb-2">
+                        {getEmbedPlatformLabel(talent.spotify_url)}
+                      </p>
+                      <iframe
+                        src={spotifyEmbed}
+                        width="100%"
+                        height="152"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy"
+                        className="border-0"
+                        title={`${talent.name} on Spotify`}
+                      />
+                    </div>
+                  ) : null}
+                </AnimatedEmbedPlayer>
+              )}
+
+              <AnimatedBookingCta>
+                <div className="pt-2">
+                  {isExternalBooking ? (
+                    <a
+                      href={bookingHref}
+                      target={bookingHref.startsWith("http") ? "_blank" : undefined}
+                      rel={
+                        bookingHref.startsWith("http")
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
+                      className="inline-flex items-center gap-2 px-9 py-[15px] bg-[#E2B742] border border-[#E2B742] text-[#050505] hover:bg-[#050505] hover:text-[#E2B742] font-display text-[0.8rem] font-bold uppercase tracking-[3px] transition-colors"
+                    >
+                      Book {talent.name.split(" ")[0]}
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                  ) : (
+                    <Link
+                      href={bookingHref}
+                      className="inline-flex items-center gap-2 px-9 py-[15px] bg-[#E2B742] border border-[#E2B742] text-[#050505] hover:bg-[#050505] hover:text-[#E2B742] font-display text-[0.8rem] font-bold uppercase tracking-[3px] transition-colors"
+                    >
+                      Book {talent.name.split(" ")[0]}
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  )}
+                </div>
+              </AnimatedBookingCta>
             </div>
           </div>
         </div>
@@ -218,11 +248,13 @@ export default async function TalentProfilePage({
             <h2 className="font-display text-3xl sm:text-4xl font-black uppercase text-white">
               More From The Roster
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <AnimatedRelatedGrid>
               {related.map((t) => (
-                <TalentCard key={t.id} talent={t} compact />
+                <AnimatedRelatedCard key={t.id}>
+                  <TalentCard talent={t} compact />
+                </AnimatedRelatedCard>
               ))}
-            </div>
+            </AnimatedRelatedGrid>
           </div>
         </section>
       )}

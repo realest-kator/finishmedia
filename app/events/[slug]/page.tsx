@@ -3,21 +3,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Clock, MapPin, ArrowLeft, Shirt } from "lucide-react";
 import { getEventBySlug, getTalents } from "@/lib/finishMediaData";
+import { FadeIn, FadeUp, SlideIn } from "@/app/components/motion";
 
 export const dynamic = "force-dynamic";
 
 function sanitiseEventHtml(raw: string): string {
-  if (!raw?.trim()) return "";
+  if (!raw) return "";
+  // Remove WP block comments
   let s = raw.replace(/<!--[\s\S]*?-->/g, "");
+  // Strip script/style blocks entirely
   s = s.replace(/<script[\s\S]*?<\/script>/gi, "");
   s = s.replace(/<style[\s\S]*?<\/style>/gi, "");
-  s = s.replace(/<img([^>]*)>/gi, (_, attrs: string) => {
+  // Strip class, id, srcset, sizes, loading, decoding attributes from img tags (keep src and alt only)
+  s = s.replace(/<img([^>]*)>/gi, (_, attrs) => {
     const src = (attrs.match(/src="([^"]*)"/) || [])[1] || "";
     const alt = (attrs.match(/alt="([^"]*)"/) || [])[1] || "";
     if (!src) return "";
-    return `<img src="${src}" alt="${alt}" class="w-full h-auto" loading="lazy" />`;
+    return `<img src="${src}" alt="${alt}" class="w-full h-auto rounded" loading="lazy" />`;
   });
-  s = s.replace(/<(?!\/?(?:p|a|strong|em|b|i|h2|h3|h4|ul|ol|li|br|figure|figcaption|img)\b)[^>]+>/gi, "");
+  // Strip disallowed tags (keep p, a, strong, em, h2, h3, ul, ol, li, br, figure, figcaption)
+  s = s.replace(/<(?!\/?(?:p|a|strong|em|h2|h3|ul|ol|li|br|figure|figcaption|img)\b)[^>]+>/gi, "");
   return s.trim();
 }
 
@@ -84,14 +89,16 @@ export default async function EventSinglePage({
 
       {/* Full-width cover image */}
       {event.cover_image && (
-        <div className="relative w-full h-[300px] sm:h-[440px] bg-[#050505] border-b border-[#1E1E1E] overflow-hidden">
-          <img
-            src={event.cover_image}
-            alt={event.title}
-            className="w-full h-full object-cover opacity-75"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050505] to-transparent" />
-        </div>
+        <FadeIn>
+          <div className="relative w-full h-[300px] sm:h-[440px] bg-[#050505] border-b border-[#1E1E1E] overflow-hidden">
+            <img
+              src={event.cover_image}
+              alt={event.title}
+              className="w-full h-full object-cover opacity-75"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#050505] to-transparent" />
+          </div>
+        </FadeIn>
       )}
 
       {/* Two-column content */}
@@ -100,7 +107,7 @@ export default async function EventSinglePage({
           <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-14">
 
             {/* LEFT — About This Event */}
-            <div className="space-y-8 mb-12 lg:mb-0">
+            <FadeUp className="space-y-8 mb-12 lg:mb-0">
               <div className="space-y-3">
                 <p className="font-display text-[11px] font-bold uppercase tracking-[0.25em] text-[#E2B742]">
                   About This Event
@@ -119,19 +126,21 @@ export default async function EventSinglePage({
                 </span>
               </div>
 
-              {event.body_html ? (
-                <div
-                  className="prose-fm"
-                  dangerouslySetInnerHTML={{ __html: sanitiseEventHtml(event.body_html) }}
-                />
-              ) : event.description ? (
-                <p className="text-base font-light text-[#9B9B9B] leading-relaxed whitespace-pre-line">
-                  {event.description}
-                </p>
-              ) : null}
+              <FadeUp delay={0.1}>
+                {event.body_html ? (
+                  <div
+                    className="prose prose-invert max-w-none text-[#9B9B9B] [&_p]:leading-relaxed [&_p]:mb-4 [&_h2]:text-white [&_h2]:font-display [&_h2]:uppercase [&_h2]:tracking-wide [&_h3]:text-white [&_h3]:font-display [&_a]:text-[#E2B742] [&_a:hover]:underline [&_img]:rounded [&_img]:w-full [&_img]:h-auto [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-1"
+                    dangerouslySetInnerHTML={{ __html: sanitiseEventHtml(event.body_html) }}
+                  />
+                ) : event.description ? (
+                  <p className="text-base font-light text-[#9B9B9B] leading-relaxed whitespace-pre-line">
+                    {event.description}
+                  </p>
+                ) : null}
+              </FadeUp>
 
               {performing.length > 0 && (
-                <div className="space-y-3 pt-2">
+                <FadeUp delay={0.15} className="space-y-3 pt-2">
                   <p className="font-display text-[11px] font-bold uppercase tracking-[0.22em] text-[#E2B742]">
                     Performing Talent
                   </p>
@@ -155,12 +164,12 @@ export default async function EventSinglePage({
                       </Link>
                     ))}
                   </div>
-                </div>
+                </FadeUp>
               )}
-            </div>
+            </FadeUp>
 
             {/* RIGHT — Event Details sidebar */}
-            <div className="shrink-0">
+            <SlideIn direction="right" delay={0.15} className="shrink-0">
               <div className="bg-[#111111] border border-[#1E1E1E] overflow-hidden">
                 {/* Date box */}
                 {date && (
@@ -246,7 +255,7 @@ export default async function EventSinglePage({
                   </Link>
                 </div>
               </div>
-            </div>
+            </SlideIn>
 
           </div>
         </div>

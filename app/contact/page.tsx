@@ -2,8 +2,8 @@ import React from "react";
 import Link from "next/link";
 import { Mail, Phone, MapPin, Clock, ArrowRight } from "lucide-react";
 import PageHero from "@/app/components/PageHero";
-import RevealSection from "@/app/components/RevealSection";
 import ContactForm from "@/app/components/ContactForm";
+import { AnimatedContactInfo, AnimatedContactForm } from "@/app/components/ContactAnimated";
 import { brand } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
@@ -50,9 +50,9 @@ export default function ContactPage() {
       />
 
       <section className="bg-[#050505]">
-        <RevealSection className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24">
           <div className="grid lg:grid-cols-[1fr_1.25fr] gap-10 lg:gap-16 items-start">
-            <div className="space-y-8">
+            <AnimatedContactInfo>
               <div className="border-b border-[#1E1E1E] pb-6">
                 <h2 className="font-display text-4xl sm:text-5xl font-bold uppercase tracking-[-0.5px] leading-none text-white">
                   Direct Channels
@@ -96,13 +96,13 @@ export default function ContactPage() {
                   );
                 })}
               </div>
-            </div>
+            </AnimatedContactInfo>
 
-            <div className="p-6 sm:p-8 bg-[#0D0D0D] border border-[#1E1E1E]">
+            <AnimatedContactForm>
               <ContactForm />
-            </div>
+            </AnimatedContactForm>
           </div>
-        </RevealSection>
+        </div>
       </section>
 
       <section className="bg-[#0D0D0D] border-t border-[#1E1E1E]">
