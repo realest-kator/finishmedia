@@ -192,7 +192,11 @@ export default function ServicesPage() {
                     }`}
                   >
                     {service.isLogistics ? (
-                      <img src="/images/finishmedia/finish-logistics-logo.png" alt="Finish Logistics" className="h-8 w-auto object-contain mb-7" />
+                      <img
+                        src="/images/finishmedia/finish-logistics-logo.png"
+                        alt="Finish Logistics"
+                        className="h-10 w-auto object-contain mb-7 brightness-0 invert"
+                      />
                     ) : (
                       <Icon className="w-[34px] h-[34px] text-[#E2B742] mb-7" />
                     )}

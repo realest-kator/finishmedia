@@ -49,7 +49,7 @@ export const SERVICES: Service[] = [
     id: "logistics",
     title: "Logistics",
     description:
-      "Finish Logistics provides dedicated freight, haulage, and supply-chain support for the entertainment and events industry.",
+      "Finish Logistics handles movement — equipment, freight, tour coordination and supply-chain support for the entertainment and events industry.",
     icon: "truck",
     isLogistics: true,
   },
