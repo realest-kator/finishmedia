@@ -40,7 +40,7 @@ const TALENT_FIELDS: AdminField[] = [
   { name: "twitter_url", label: "Twitter / X URL" },
   { name: "youtube_url", label: "YouTube URL" },
   { name: "spotify_url", label: "Spotify URL" },
-  { name: "audio_embed_url", label: "Audio embed URL / HTML", full: true },
+  { name: "audio_embed_url", label: "Audio / video embed (any platform)", type: "textarea", full: true, help: "Paste any embed HTML or URL — Spotify, YouTube, SoundCloud, Apple Music, etc." },
   { name: "booking_email", label: "Booking email (optional)" },
   {
     name: "booking_cta_type",
@@ -58,6 +58,7 @@ const EVENT_FIELDS: AdminField[] = [
   { name: "venue_name", label: "Venue" },
   { name: "location_city", label: "City" },
   { name: "description", label: "Description", type: "textarea" },
+  { name: "body_html", label: "Body content (HTML)", type: "textarea", full: true, help: "Paste HTML from the WordPress editor or write HTML directly. Images should be Cloudinary URLs." },
   { name: "cover_image", label: "Cover image", type: "image" as const },
   { name: "ticket_url", label: "Ticket URL", full: true },
   {
@@ -99,7 +100,7 @@ const PROMO_FIELDS: AdminField[] = [
   { name: "button_text", label: "Button text" },
   { name: "external_url", label: "External URL", full: true },
   { name: "spotify_url", label: "Spotify URL" },
-  { name: "audio_embed_url", label: "Audio embed URL / HTML", full: true },
+  { name: "audio_embed_url", label: "Audio / video embed (any platform)", type: "textarea", full: true, help: "Paste any embed HTML or URL — Spotify, YouTube, SoundCloud, Apple Music, etc." },
   { name: "show_in_hero", label: "Show in Hero", type: "checkbox" },
   {
     name: "status",

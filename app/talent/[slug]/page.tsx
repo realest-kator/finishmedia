@@ -10,7 +10,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { getTalentBySlug, getTalents } from "@/lib/finishMediaData";
-import { getSpotifyEmbedUrl } from "@/lib/mediaEmbed";
+import { getSpotifyEmbedUrl, getEmbedPlatformLabel } from "@/lib/mediaEmbed";
 import TalentCard from "@/app/components/TalentCard";
 
 export const dynamic = "force-dynamic";
@@ -159,7 +159,7 @@ export default async function TalentProfilePage({
               {talent.audio_embed_url ? (
                 <div className="border border-[#1E1E1E] bg-[#0D0D0D] p-4">
                   <p className="font-display text-[11px] font-bold uppercase tracking-[2px] text-[#E2B742] mb-2">
-                    Listen
+                    {getEmbedPlatformLabel(talent.audio_embed_url)}
                   </p>
                   <div
                     dangerouslySetInnerHTML={{ __html: talent.audio_embed_url }}
@@ -168,7 +168,7 @@ export default async function TalentProfilePage({
               ) : spotifyEmbed ? (
                 <div className="border border-[#1E1E1E] bg-[#0D0D0D] p-4">
                   <p className="font-display text-[11px] font-bold uppercase tracking-[2px] text-[#E2B742] mb-2">
-                    Listen on Spotify
+                    {getEmbedPlatformLabel(talent.spotify_url)}
                   </p>
                   <iframe
                     src={spotifyEmbed}
