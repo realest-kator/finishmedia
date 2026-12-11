@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mail, Phone, Instagram, Youtube, Twitter } from "lucide-react";
@@ -14,9 +15,7 @@ export default function SiteFooter() {
   return (
     <footer className="bg-[#050505] border-t border-[#1E1E1E] text-white w-full">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-14">
-        {/* Top Band: Contacts | Centered Brand | Socials */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
-          {/* Left: Contacts */}
           <div className="space-y-3 text-xs">
             <a
               href={`mailto:${brand.email}`}
@@ -36,31 +35,18 @@ export default function SiteFooter() {
             )}
           </div>
 
-          {/* Center: Logo */}
           <div className="flex md:justify-center">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2.5"
-              aria-label="Finish Media home"
-            >
-              <svg
-                viewBox="0 0 80 80"
-                width="26"
-                height="26"
-                aria-hidden="true"
-              >
-                <rect x="16" y="48" width="10" height="26" fill="#E2B742" />
-                <rect x="34" y="36" width="10" height="38" fill="#E2B742" />
-                <rect x="52" y="24" width="10" height="50" fill="#E2B742" />
-              </svg>
-              <span className="font-display text-2xl font-black uppercase tracking-[0.08em] text-white">
-                {brand.name}
-                <span className="text-[#E2B742]">.</span>
-              </span>
+            <Link href="/" aria-label="Finish Media home">
+              <Image
+                src="/images/finishmedia/logo-header.png"
+                alt="Finish Media"
+                width={140}
+                height={31}
+                className="h-[31px] w-auto object-contain opacity-90 hover:opacity-100 transition-opacity"
+              />
             </Link>
           </div>
 
-          {/* Right: Socials */}
           <div className="flex md:justify-end items-center gap-2.5">
             {brand.social.instagram && (
               <a
@@ -98,30 +84,18 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        {/* Divider */}
         <div className="my-8 border-t border-[#1E1E1E]" />
 
-        {/* Bottom Band */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6B6B6B]">
           <p>
             Copyright &copy; {new Date().getFullYear()} {brand.name}. All rights reserved.
           </p>
           <div className="flex items-center gap-6 font-display uppercase tracking-[0.15em] text-[11px] font-bold">
-            <Link href="/roster" className="hover:text-[#E2B742] transition-colors">
-              Talents
-            </Link>
-            <Link href="/events" className="hover:text-[#E2B742] transition-colors">
-              Events
-            </Link>
-            <Link href="/partner" className="hover:text-[#E2B742] transition-colors">
-              Partner
-            </Link>
-            <Link href="/faq" className="hover:text-[#E2B742] transition-colors">
-              FAQ
-            </Link>
-            <Link href="/contact" className="hover:text-[#E2B742] transition-colors">
-              Contact
-            </Link>
+            <Link href="/roster" className="hover:text-[#E2B742] transition-colors">Talents</Link>
+            <Link href="/events" className="hover:text-[#E2B742] transition-colors">Events</Link>
+            <Link href="/partner" className="hover:text-[#E2B742] transition-colors">Partner</Link>
+            <Link href="/faq" className="hover:text-[#E2B742] transition-colors">FAQ</Link>
+            <Link href="/contact" className="hover:text-[#E2B742] transition-colors">Contact</Link>
           </div>
         </div>
       </div>

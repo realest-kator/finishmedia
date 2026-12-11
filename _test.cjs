@@ -1,0 +1,1 @@
+﻿const fs = require('fs'); const lines = []; lines.push('import React from "react";'); lines.push('import Link from "next/link";'); fs.writeFileSync('test_out.txt', lines.join('\n'), 'utf8'); console.log('ok', fs.statSync('test_out.txt').size);

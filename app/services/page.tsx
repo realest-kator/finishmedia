@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Users, TrendingUp, Calendar, Handshake, Truck } from "lucide-react";
+import { ArrowRight, Users, TrendingUp, Calendar, Handshake, Truck, Mic2, Camera, Tv2, UserSquare2 } from "lucide-react";
 import PageHero from "@/app/components/PageHero";
 import SectionHeader from "@/app/components/SectionHeader";
 import { SERVICES } from "@/app/data/finishmedia";
@@ -19,6 +19,10 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   calendar: Calendar,
   handshake: Handshake,
   truck: Truck,
+  mic: Mic2,
+  camera: Camera,
+  tv: Tv2,
+  model: UserSquare2,
 };
 
 const DETAILS: Record<string, { points: string[]; cta: { label: string; href: string } }> = {
@@ -69,6 +73,57 @@ const DETAILS: Record<string, { points: string[]; cta: { label: string; href: st
   },
 };
 
+const TALENT_TYPES = [
+  {
+    icon: Mic2,
+    title: "Musicians & Singers",
+    desc: "Recording artists, vocalists, and live performers for brand soundtracks, events, jingles, and full music video productions.",
+  },
+  {
+    icon: UserSquare2,
+    title: "Models",
+    desc: "Curated professional models for editorial, commercial, runway, and digital campaigns.",
+  },
+  {
+    icon: Camera,
+    title: "Actors & Vloggers",
+    desc: "Trained acting talent and video content creators for film, OTT, branded content, and social media productions.",
+  },
+  {
+    icon: Tv2,
+    title: "TV & Media Talent",
+    desc: "Production support and talent placement for television series, reality shows, and branded content.",
+  },
+  {
+    icon: Users,
+    title: "MCs & Hypemen",
+    desc: "Elite event hosts, hypemen, and MCs with international stage presence for shows of any scale.",
+  },
+  {
+    icon: Handshake,
+    title: "Brand Ambassadors",
+    desc: "Long-term ambassadorial talent matched to your brand values, audience, and campaign timeline.",
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    text: "Working with Finish Media completely transformed how our brand appears on social media. Their talent network and creative execution are second to none.",
+    name: "Victoria Berry",
+    role: "Brand Manager, Luxe Co.",
+  },
+  {
+    text: "The team delivered results beyond our expectations. Our influencer campaign generated a 340% increase in engagement in just six weeks.",
+    name: "Corey Williams",
+    role: "CEO, TrendWave",
+  },
+  {
+    text: "Professional, creative, and highly responsive. Finish Media handled our full production from concept to delivery. Highly recommended.",
+    name: "Joey Patterson",
+    role: "Creative Director, Apex Media",
+  },
+];
+
 const PROCESS = [
   {
     step: "01",
@@ -102,6 +157,7 @@ export default function ServicesPage() {
         image="/images/finishmedia/services-hero.png"
       />
 
+      {/* Core Services grid */}
       <section className="bg-[#050505]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 space-y-10">
           <SectionHeader
@@ -135,14 +191,39 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* Talent types */}
       <section className="bg-[#0D0D0D] border-y border-[#1E1E1E]">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 space-y-10">
+          <SectionHeader
+            eyebrow="What We Do"
+            title="Drawing attention to your brand."
+            description="Access to the full spectrum of creative and entertainment talent, all managed under one roof."
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#1E1E1E]">
+            {TALENT_TYPES.map((t) => (
+              <div
+                key={t.title}
+                className="px-8 py-10 border-r border-b border-[#1E1E1E] bg-[#0D0D0D] hover:bg-[#E2B742]/[0.025] transition-colors"
+              >
+                <t.icon className="w-7 h-7 text-[#E2B742] mb-5" />
+                <h3 className="font-display text-lg font-extrabold uppercase tracking-[0.5px] text-white mb-2">
+                  {t.title}
+                </h3>
+                <p className="text-sm font-light text-[#6B6B6B] leading-relaxed">{t.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* In Detail */}
+      <section className="bg-[#050505] border-b border-[#1E1E1E]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 space-y-14">
           <SectionHeader
             eyebrow="In Detail"
             title="What you actually get"
             description="No vague promises. Here is what is included when you engage Finish Media."
           />
-
           {SERVICES.map((service, index) => {
             const Icon = ICONS[service.icon] || Users;
             const detail = DETAILS[service.id];
@@ -165,14 +246,10 @@ export default function ServicesPage() {
                     </p>
                   </div>
                 </div>
-
                 <div className="lg:pt-2">
                   <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
                     {detail.points.map((point) => (
-                      <li
-                        key={point}
-                        className="flex items-start gap-3 text-sm font-light text-white/85"
-                      >
+                      <li key={point} className="flex items-start gap-3 text-sm font-light text-white/85">
                         <span className="mt-[7px] w-1.5 h-1.5 shrink-0 bg-[#E2B742]" />
                         {point}
                       </li>
@@ -192,6 +269,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* How We Work */}
       <section className="bg-[#050505] text-white border-b border-[#1E1E1E]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 space-y-12">
           <div className="grid lg:grid-cols-[1fr_2fr] gap-8 lg:gap-16">
@@ -208,9 +286,7 @@ export default function ServicesPage() {
             <div className="grid sm:grid-cols-2 gap-x-10 gap-y-8">
               {PROCESS.map((p) => (
                 <div key={p.step} className="space-y-2 border-l border-[#1E1E1E] pl-5">
-                  <p className="font-display text-xs font-bold tracking-[0.2em] text-[#E2B742]">
-                    {p.step}
-                  </p>
+                  <p className="font-display text-xs font-bold tracking-[0.2em] text-[#E2B742]">{p.step}</p>
                   <h3 className="font-display text-2xl font-extrabold uppercase text-white">{p.title}</h3>
                   <p className="text-sm font-light text-[#6B6B6B] leading-relaxed">{p.text}</p>
                 </div>
@@ -220,6 +296,41 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* Testimonials */}
+      <section className="bg-[#0D0D0D] border-b border-[#1E1E1E]">
+        <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 space-y-10">
+          <SectionHeader
+            eyebrow="Testimonials"
+            title="What they say about us"
+          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {TESTIMONIALS.map((t) => (
+              <div
+                key={t.name}
+                className="relative bg-[#111111] border border-[#1E1E1E] p-8 space-y-4 hover:border-[#E2B742]/40 transition-colors"
+              >
+                <div className="flex gap-1" aria-label="5 stars">
+                  {[...Array(5)].map((_, i) => (
+                    <svg key={i} className="w-4 h-4 text-[#E2B742]" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                    </svg>
+                  ))}
+                </div>
+                <p className="text-sm font-light text-white/75 leading-relaxed italic">
+                  &ldquo;{t.text}&rdquo;
+                </p>
+                <div className="pt-2 border-t border-[#1E1E1E]">
+                  <p className="font-display text-sm font-bold uppercase text-white">{t.name}</p>
+                  <p className="text-xs text-[#6B6B6B] mt-0.5">{t.role}</p>
+                </div>
+                <span className="absolute bottom-4 right-6 font-display text-7xl font-black text-[#E2B742]/[0.07] leading-none select-none" aria-hidden="true">&ldquo;</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
       <section className="bg-[#0D0D0D]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24 text-center space-y-6">
           <SectionHeader

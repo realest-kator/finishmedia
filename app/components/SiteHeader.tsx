@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
@@ -27,24 +28,17 @@ export default function SiteHeader() {
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] h-full flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="shrink-0 flex items-center gap-2.5 h-full"
+            className="shrink-0 flex items-center h-full"
             aria-label="Finish Media home"
           >
-            <svg
-              width="24"
-              height="20"
-              viewBox="0 0 24 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <polygon points="2,18 6,18 9,10 5,10" fill="#E2B742" />
-              <polygon points="9,18 13,18 17,6 13,6" fill="#E2B742" />
-              <polygon points="16,18 20,18 24,2 20,2" fill="#E2B742" />
-            </svg>
-            <span className="font-display text-xl font-bold uppercase tracking-[0.12em] text-white">
-              Finish Media
-            </span>
+            <Image
+              src="/images/finishmedia/logo-header.png"
+              alt="Finish Media"
+              width={160}
+              height={35}
+              priority
+              className="h-[35px] w-auto object-contain"
+            />
           </Link>
 
           <nav className="hidden md:flex items-center gap-8 text-[11px] font-medium uppercase tracking-[0.18em] text-white/65">
@@ -88,7 +82,7 @@ export default function SiteHeader() {
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle menu"
-              className="md:hidden p-2 -mr-2 text-white hover:text-[#E5B842] cursor-pointer"
+              className="md:hidden p-2 -mr-2 text-white hover:text-[#E2B742] cursor-pointer"
             >
               {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -102,7 +96,7 @@ export default function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="block py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/80 hover:text-[#E5B842]"
+                className="block py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/80 hover:text-[#E2B742]"
               >
                 {item.label}
               </Link>
@@ -114,14 +108,14 @@ export default function SiteHeader() {
                   setMobileOpen(false);
                   setJoinOpen(true);
                 }}
-                className="w-full text-center px-5 py-3 border border-[#E5B842]/70 text-[#E5B842] text-xs font-semibold uppercase tracking-[0.16em] cursor-pointer"
+                className="w-full text-center px-5 py-3 border border-[#E2B742]/70 text-[#E2B742] text-xs font-semibold uppercase tracking-[0.16em] cursor-pointer"
               >
                 Join Us
               </button>
               <Link
                 href="/contact"
                 onClick={() => setMobileOpen(false)}
-                className="block w-full text-center px-5 py-3 bg-[#E5B842] text-[#0a0a0a] text-xs font-semibold uppercase tracking-[0.16em]"
+                className="block w-full text-center px-5 py-3 bg-[#E2B742] text-[#050505] text-xs font-semibold uppercase tracking-[0.16em]"
               >
                 Contact Us
               </Link>
