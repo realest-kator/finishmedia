@@ -33,6 +33,7 @@ export interface EventItem {
   venue_name?: string;
   location_city?: string;
   description?: string;
+  body_html?: string;
   cover_image?: string;
   ticket_url?: string;
   ticket_status?: "available" | "sold_out";

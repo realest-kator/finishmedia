@@ -27,6 +27,28 @@ function decodeEntities(str = "") {
     .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
 }
 
+function sanitizeHtml(html = "") {
+  if (!html) return "";
+  let s = String(html);
+  // Remove WP block comments
+  s = s.replace(/<!--[\s\S]*?-->/g, "");
+  // Remove script and style blocks entirely
+  s = s.replace(/<script[\s\S]*?<\/script>/gi, "");
+  s = s.replace(/<style[\s\S]*?<\/style>/gi, "");
+  // Strip disallowed img attributes — keep only src and alt
+  s = s.replace(/<img([^>]*)>/gi, (_, attrs) => {
+    const src = (attrs.match(/src="([^"]*)"/) || [])[1] || "";
+    const alt = (attrs.match(/alt="([^"]*)"/) || [])[1] || "";
+    if (!src) return "";
+    return `<img src="${src}" alt="${alt}">`;
+  });
+  // Strip tags not in the allowed set (keep their text content)
+  s = s.replace(/<(?!\/?(?:img|p|a|strong|em|b|i|h2|h3|h4|ul|ol|li|br|figure|figcaption)\b)[^>]+>/gi, "");
+  const stripped = s.replace(/<[^>]+>/g, "").replace(/&nbsp;/gi, " ").trim();
+  if (!stripped) return "";
+  return s.trim();
+}
+
 function cleanHtml(html = "") {
   if (!html) return "";
   let s = String(html);
@@ -168,6 +190,7 @@ const events = (data.content?.event || [])
       venue_name: cleanTitle(acf.venue_name || "") || undefined,
       location_city: cleanTitle(acf.location_city || "") || undefined,
       description: cleanHtml(item.content_rendered || item.content_raw || "") || undefined,
+      body_html: sanitizeHtml(item.content_rendered || item.content_raw || "") || undefined,
       cover_image: item.featured_image || undefined,
       ticket_url: acf.ticket_link || undefined,
       ticket_status,
@@ -280,7 +303,7 @@ for (const t of talents) {
 sqlLines.push("", "-- EVENTS");
 for (const e of events) {
   sqlLines.push(
-    `INSERT INTO public.fm_events (slug, title, event_date, venue_name, location_city, description, cover_image, ticket_url, ticket_status, event_price, dress_code, google_map_location, performing_talent, status, sort_order) VALUES (${sqlStr(e.slug)}, ${sqlStr(e.title)}, ${sqlStr(e.event_date)}, ${sqlStr(e.venue_name)}, ${sqlStr(e.location_city)}, ${sqlStr(e.description)}, ${sqlStr(e.cover_image)}, ${sqlStr(e.ticket_url)}, ${sqlStr(e.ticket_status)}, ${sqlStr(e.event_price)}, ${sqlStr(e.dress_code)}, ${sqlStr(e.google_map_location)}, ${sqlArr(e.performing_talent)}, ${sqlStr(e.status)}, ${e.sort_order}) ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, event_date = EXCLUDED.event_date, venue_name = EXCLUDED.venue_name, location_city = EXCLUDED.location_city, description = EXCLUDED.description, cover_image = EXCLUDED.cover_image, ticket_url = EXCLUDED.ticket_url, ticket_status = EXCLUDED.ticket_status, event_price = EXCLUDED.event_price, dress_code = EXCLUDED.dress_code, google_map_location = EXCLUDED.google_map_location, performing_talent = EXCLUDED.performing_talent, status = EXCLUDED.status, sort_order = EXCLUDED.sort_order;`
+    `INSERT INTO public.fm_events (slug, title, event_date, venue_name, location_city, description, body_html, cover_image, ticket_url, ticket_status, event_price, dress_code, google_map_location, performing_talent, status, sort_order) VALUES (${sqlStr(e.slug)}, ${sqlStr(e.title)}, ${sqlStr(e.event_date)}, ${sqlStr(e.venue_name)}, ${sqlStr(e.location_city)}, ${sqlStr(e.description)}, ${sqlStr(e.body_html)}, ${sqlStr(e.cover_image)}, ${sqlStr(e.ticket_url)}, ${sqlStr(e.ticket_status)}, ${sqlStr(e.event_price)}, ${sqlStr(e.dress_code)}, ${sqlStr(e.google_map_location)}, ${sqlArr(e.performing_talent)}, ${sqlStr(e.status)}, ${e.sort_order}) ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, event_date = EXCLUDED.event_date, venue_name = EXCLUDED.venue_name, location_city = EXCLUDED.location_city, description = EXCLUDED.description, body_html = EXCLUDED.body_html, cover_image = EXCLUDED.cover_image, ticket_url = EXCLUDED.ticket_url, ticket_status = EXCLUDED.ticket_status, event_price = EXCLUDED.event_price, dress_code = EXCLUDED.dress_code, google_map_location = EXCLUDED.google_map_location, performing_talent = EXCLUDED.performing_talent, status = EXCLUDED.status, sort_order = EXCLUDED.sort_order;`
   );
 }
 

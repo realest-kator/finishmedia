@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS public.fm_events (
   venue_name          TEXT,
   location_city       TEXT,
   description         TEXT,
+  body_html           TEXT,
   cover_image         TEXT,
   ticket_url          TEXT,
   ticket_status       TEXT NOT NULL DEFAULT 'available'
@@ -221,6 +222,13 @@ CREATE TABLE IF NOT EXISTS public.fm_talent_applications (
 
 CREATE INDEX IF NOT EXISTS fm_talent_apps_created_idx
   ON public.fm_talent_applications (created_at DESC);
+
+-- ── ROW LEVEL SECURITY ────────────────────────────────────────────
+-- All application reads/writes go through the Next.js API routes with
+-- the service-role key, which bypasses RLS. Enable RLS and allow no
+-- anon/authenticated policies so no direct client access is possible.
+
+ALTER TABLE public.fm_events ADD COLUMN IF NOT EXISTS body_html TEXT;
 
 -- ── ROW LEVEL SECURITY ────────────────────────────────────────────
 -- All application reads/writes go through the Next.js API routes with

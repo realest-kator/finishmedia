@@ -40,7 +40,7 @@ const TARGET_FILES = [
   path.resolve(process.cwd(), "supabase", "seed.sql"),
 ];
 
-const WP_URL_RE = /https:\/\/finishmedia\.org\/wp-content\/uploads\/[^\s"'`)]+/g;
+const WP_URL_RE = /https:\/\/(?:finishmedia\.org|finishmedia\.biggistdaily\.com)\/wp-content\/uploads\/[^\s"'`\)>]+/g;
 
 async function main() {
   const uniqueUrls = new Set();

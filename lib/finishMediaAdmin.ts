@@ -63,6 +63,7 @@ export const RESOURCE_FIELDS: Record<string, string[]> = {
     "venue_name",
     "location_city",
     "description",
+    "body_html",
     "cover_image",
     "ticket_url",
     "ticket_status",

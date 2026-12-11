@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { signAdminToken, validateAdminCredentials, ADMIN_COOKIE_NAME } from "@/lib/adminAuth";
 import { clientIp } from "@/lib/finishMediaSubmissions";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // In-memory rate limiting map for login attempts: IP -> { attempts, lockedUntil }

@@ -107,6 +107,7 @@ function mapEvent(row: Record<string, unknown>): EventItem {
     venue_name: (row.venue_name as string) || undefined,
     location_city: (row.location_city as string) || undefined,
     description: (row.description as string) || undefined,
+    body_html: (row.body_html as string) || undefined,
     cover_image: (row.cover_image as string) || undefined,
     ticket_url: (row.ticket_url as string) || undefined,
     status: (row.status as EventItem["status"]) || "upcoming",
