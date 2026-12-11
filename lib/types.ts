@@ -94,7 +94,7 @@ export interface BlogPost {
   title: string;
   excerpt?: string;
   cover_image?: string;
-  content: BlogBlock[];
+  content: BlogBlock[] | string;
   category: string;
   author: string;
   published_at?: string;

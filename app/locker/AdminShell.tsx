@@ -58,7 +58,7 @@ const EVENT_FIELDS: AdminField[] = [
   { name: "venue_name", label: "Venue" },
   { name: "location_city", label: "City" },
   { name: "description", label: "Description", type: "textarea" },
-  { name: "body_html", label: "Body content (HTML)", type: "textarea", full: true, help: "Paste HTML from the WordPress editor or write HTML directly. Images should be Cloudinary URLs." },
+  { name: "body_html", label: "Body content", type: "richtext" as const, full: true, help: "Event description, flyer image, links. No HTML knowledge needed." },
   { name: "cover_image", label: "Cover image", type: "image" as const },
   { name: "ticket_url", label: "Ticket URL", full: true },
   {
@@ -101,7 +101,7 @@ const PROMO_FIELDS: AdminField[] = [
   { name: "external_url", label: "External URL", full: true },
   { name: "spotify_url", label: "Spotify URL" },
   { name: "audio_embed_url", label: "Audio / video embed (any platform)", type: "textarea", full: true, help: "Paste any embed HTML or URL — Spotify, YouTube, SoundCloud, Apple Music, etc." },
-  { name: "show_in_hero", label: "Show in Hero", type: "checkbox" },
+  { name: "show_in_hero", label: "Show in Hero", type: "checkbox", help: "Max 5 promotions shown in hero. Only active promotions with a cover image appear." },
   {
     name: "status",
     label: "Status",
@@ -126,13 +126,7 @@ const BLOG_FIELDS: AdminField[] = [
   { name: "slug", label: "Slug" },
   { name: "excerpt", label: "Excerpt", type: "textarea" },
   { name: "cover_image", label: "Cover image", type: "image" as const },
-  {
-    name: "content",
-    label: "Content blocks (JSON)",
-    type: "json",
-    full: true,
-    help: 'Array of blocks: { "type": "paragraph|heading|image|quote", "text": "..." }',
-  },
+  { name: "content", label: "Content", type: "richtext" as const, full: true },
   { name: "category", label: "Category" },
   { name: "author", label: "Author" },
   { name: "published_at", label: "Published at", placeholder: "2026-11-20T10:00:00Z" },
@@ -265,7 +259,7 @@ export default function AdminShell({ email, role, onSignOut }: AdminShellProps) 
             endpoint="/api/admin/finishmedia/promotions"
             fields={PROMO_FIELDS}
             title="Promotion"
-            columns={["title", "promotion_type", "status"]}
+            columns={["title", "promotion_type", "show_in_hero", "status"]}
             emptyMessage="No promotions yet."
           />
         )}

@@ -32,7 +32,8 @@ export default async function HomePage() {
       isFullBleed: true,
     },
     ...promotions
-      .filter((p) => p.show_in_hero !== false && p.cover_image)
+      .filter((p) => p.show_in_hero === true && p.cover_image && p.status === "active")
+      .slice(0, 5)  // hard cap: max 5 promos in hero
       .map((p) => ({
         image: p.cover_image!,
         badge: "Promotion",

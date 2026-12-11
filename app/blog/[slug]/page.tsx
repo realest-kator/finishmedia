@@ -142,7 +142,14 @@ export default async function BlogSinglePage({
           </div>
 
           <div className="mt-10 space-y-5">
-            {post.content.map(renderBlock)}
+            {typeof post.content === "string" ? (
+              <div
+                className="prose prose-invert max-w-none text-[#9B9B9B] [&_h2]:text-white [&_h3]:text-white [&_a]:text-[#E2B742] [&_img]:max-w-full"
+                dangerouslySetInnerHTML={{ __html: post.content }}
+              />
+            ) : (
+              post.content.map(renderBlock)
+            )}
           </div>
 
           <div className="mt-14 pt-8 border-t border-[#1E1E1E] flex flex-wrap items-center justify-between gap-4">

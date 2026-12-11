@@ -16,7 +16,7 @@ import { getCloudinaryOptimizedUrl } from "@/lib/cloudinary-client";
 export interface AdminField {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "select" | "number" | "checkbox" | "tags" | "json" | "image";
+  type?: "text" | "textarea" | "select" | "number" | "checkbox" | "tags" | "json" | "image" | "richtext";
   options?: string[];
   placeholder?: string;
   required?: boolean;
@@ -41,6 +41,7 @@ const labelClass =
   "block text-[10px] font-semibold uppercase tracking-[0.15em] text-[#666662] mb-1.5";
 
 const AdminMediaLibrary = React.lazy(() => import('./AdminMediaLibrary'));
+const RichTextEditor = React.lazy(() => import("./RichTextEditor"));
 
 function toInputValue(field: AdminField, row: Row): string {
   const raw = row[field.name];
@@ -333,7 +334,7 @@ export default function AdminResourcePanel({
               {fields.map((field) => (
                 <div
                   key={field.name}
-                  className={field.full || field.type === "textarea" || field.type === "json" ? "sm:col-span-2" : ""}
+                  className={field.full || field.type === "textarea" || field.type === "json" || field.type === "richtext" ? "sm:col-span-2" : ""}
                 >
                   <label htmlFor={`f-${field.name}`} className={labelClass}>
                     {field.label}
@@ -387,6 +388,14 @@ export default function AdminResourcePanel({
                       onChange={(e) => handleChange(field.name, e.target.value)}
                       className={`${inputClass} resize-y font-mono text-xs`}
                     />
+                  ) : field.type === "richtext" ? (
+                    <React.Suspense fallback={<div className="h-40 border border-[rgba(26,26,26,0.14)] bg-[#f9f9f9] animate-pulse" />}>
+                      <RichTextEditor
+                        value={form[field.name] || ""}
+                        onChange={(html) => handleChange(field.name, html)}
+                        placeholder={field.placeholder}
+                      />
+                    </React.Suspense>
                   ) : field.type === "select" ? (
                     <select
                       id={`f-${field.name}`}

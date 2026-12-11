@@ -258,9 +258,11 @@ function mapBlog(row: Record<string, unknown>): BlogPost {
     title: String(row.title ?? ""),
     excerpt: (row.excerpt as string) || undefined,
     cover_image: (row.cover_image as string) || undefined,
-    content: Array.isArray(row.content)
-      ? (row.content as BlogPost["content"])
-      : [],
+    content: typeof row.content === "string"
+      ? row.content
+      : Array.isArray(row.content)
+        ? (row.content as import("@/lib/types").BlogBlock[])
+        : [],
     category: String(row.category ?? "general"),
     author: String(row.author ?? "Finish Media"),
     published_at: row.published_at ? String(row.published_at) : undefined,
