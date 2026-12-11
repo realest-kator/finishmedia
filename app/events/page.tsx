@@ -22,9 +22,6 @@ export default async function EventsPage() {
       {/* Dark full-width hero matching the live site */}
       <section className="bg-[#0a0708] border-b border-[#1E1E1E]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-16 sm:py-24">
-          <p className="font-display text-[11px] font-bold uppercase tracking-[0.28em] text-[#E2B742] mb-4">
-            Finish Media
-          </p>
           <h1 className="font-display text-[4.5rem] sm:text-[7rem] lg:text-[9rem] font-black uppercase leading-[0.88] tracking-[-2px] text-white mb-6">
             Events
           </h1>

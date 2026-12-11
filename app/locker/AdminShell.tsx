@@ -7,6 +7,7 @@ import AdminOverview from "./AdminOverview";
 import AdminResourcePanel, { type AdminField } from "./AdminResourcePanel";
 import AdminInboxPanel from "./AdminInboxPanel";
 import AdminSettingsPanel from "./AdminSettingsPanel";
+import AdminMediaLibrary from "./AdminMediaLibrary";
 
 interface AdminShellProps {
   email: string;
@@ -20,7 +21,7 @@ const TALENT_FIELDS: AdminField[] = [
   { name: "sector", label: "Sector", placeholder: "Musician · Vocalist" },
   { name: "card_tagline", label: "Card tagline" },
   { name: "profile_subtitle", label: "Profile subtitle", full: true },
-  { name: "cover_image", label: "Cover image URL", full: true },
+  { name: "cover_image", label: "Cover image", type: "image" as const },
   {
     name: "categories",
     label: "Categories",
@@ -57,7 +58,7 @@ const EVENT_FIELDS: AdminField[] = [
   { name: "venue_name", label: "Venue" },
   { name: "location_city", label: "City" },
   { name: "description", label: "Description", type: "textarea" },
-  { name: "cover_image", label: "Cover image URL", full: true },
+  { name: "cover_image", label: "Cover image", type: "image" as const },
   { name: "ticket_url", label: "Ticket URL", full: true },
   {
     name: "ticket_status",
@@ -88,7 +89,7 @@ const PROMO_FIELDS: AdminField[] = [
   { name: "title", label: "Title", required: true },
   { name: "slug", label: "Slug" },
   { name: "excerpt", label: "Excerpt", type: "textarea" },
-  { name: "cover_image", label: "Cover image URL", full: true },
+  { name: "cover_image", label: "Cover image", type: "image" as const },
   {
     name: "promotion_type",
     label: "Type",
@@ -111,7 +112,7 @@ const PROMO_FIELDS: AdminField[] = [
 
 const GALLERY_FIELDS: AdminField[] = [
   { name: "title", label: "Title" },
-  { name: "image_url", label: "Image URL", required: true, full: true },
+  { name: "image_url", label: "Image", type: "image" as const, required: true },
   { name: "video_url", label: "Video URL (optional)", full: true },
   { name: "video_embed", label: "Video embed HTML (optional)", type: "textarea" },
   { name: "category", label: "Category", placeholder: "events" },
@@ -123,7 +124,7 @@ const BLOG_FIELDS: AdminField[] = [
   { name: "title", label: "Title", required: true },
   { name: "slug", label: "Slug" },
   { name: "excerpt", label: "Excerpt", type: "textarea" },
-  { name: "cover_image", label: "Cover image URL", full: true },
+  { name: "cover_image", label: "Cover image", type: "image" as const },
   {
     name: "content",
     label: "Content blocks (JSON)",
@@ -149,6 +150,7 @@ const TABS = [
   { key: "events", label: "Events" },
   { key: "promotions", label: "Promotions" },
   { key: "gallery", label: "Gallery" },
+  { key: "media", label: "Media" },
   { key: "blog", label: "Blog" },
   { key: "inbox", label: "Submissions" },
   { key: "settings", label: "Settings" },
@@ -190,7 +192,7 @@ export default function AdminShell({ email, role, onSignOut }: AdminShellProps) 
           </nav>
 
           <div className="mt-auto hidden lg:block border-t border-white/10 px-5 py-4 text-xs text-white/60">
-            <p className="truncate mb-3">{email} · {role}</p>
+            <p className="truncate mb-3">{role}</p>
             <div className="flex flex-col gap-3">
               <Link
                 href="/"
@@ -215,9 +217,7 @@ export default function AdminShell({ email, role, onSignOut }: AdminShellProps) 
 
       <main className="flex-1 min-w-0">
         <div className="flex items-center justify-end gap-4 px-5 sm:px-8 py-4 text-xs">
-          <span className="lg:hidden text-black/60">
-            {email} · {role}
-          </span>
+          <span className="lg:hidden text-black/60">{role}</span>
           <Link
             href="/"
             target="_blank"
@@ -278,6 +278,8 @@ export default function AdminShell({ email, role, onSignOut }: AdminShellProps) 
             emptyMessage="No gallery items yet."
           />
         )}
+
+        {tab === "media" && <AdminMediaLibrary mode="library" />}
 
         {tab === "blog" && (
           <AdminResourcePanel

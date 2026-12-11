@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminRequest } from "@/lib/adminAuth";
 import { getCloudinary } from "@/lib/cloudinary";
 
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 const MAX_EBOOK_BYTES = 50 * 1024 * 1024; // 50 MB
 
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const file = formData.get("file");
     const kind = String(formData.get("kind") || "image");
+    const altText = String(formData.get("alt") || "").slice(0, 300);
 
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "No file provided." }, { status: 400 });
@@ -87,6 +88,8 @@ export async function POST(req: NextRequest) {
           resource_type: resourceType,
           use_filename: true,
           unique_filename: true,
+          transformation: [{ fetch_format: "auto", quality: "auto" }],
+          context: altText ? { alt: altText } : undefined,
         },
         (err, res) => {
           if (err || !res) {
@@ -104,6 +107,7 @@ export async function POST(req: NextRequest) {
       public_id: result.public_id,
       resource_type: result.resource_type,
       folder,
+      alt: altText,
     });
   } catch (error) {
     console.error("[Admin Upload Error]:", error);

@@ -25,7 +25,10 @@ export function getCloudinary() {
 /**
  * Transforms an image URL into an auto-optimized Cloudinary delivery URL with f_auto, q_auto
  */
-export function getCloudinaryOptimizedUrl(publicIdOrUrl: string, options?: { width?: number; height?: number; crop?: string }): string {
+export function getCloudinaryOptimizedUrl(
+  publicIdOrUrl: string,
+  options?: { width?: number; height?: number; crop?: string }
+): string {
   if (!publicIdOrUrl) return '';
   if (publicIdOrUrl.includes('res.cloudinary.com') && publicIdOrUrl.includes('/upload/')) {
     const params = ['f_auto', 'q_auto'];
@@ -72,12 +75,13 @@ export async function uploadImageToCloudinary(fileBase64: string, folder = 'fini
 
 /**
  * List media resources from Cloudinary for admin media library
- * Queries all uploaded assets across the account's folders
+ * Queries assets under the finish_media/ prefix by default
  */
 export async function listCloudinaryMedia(options?: {
   max_results?: number;
   next_cursor?: string;
   resource_type?: 'image' | 'video' | 'raw';
+  prefix?: string;
 }) {
   const instance = getCloudinary();
   if (!process.env.CLOUDINARY_API_SECRET) {
@@ -88,12 +92,13 @@ export async function listCloudinaryMedia(options?: {
   const maxResults = options?.max_results || 50;
 
   try {
-    // Query without restrictive prefix so all existing and new media are available
     const result = await instance.api.resources({
       type: 'upload',
       max_results: maxResults,
       next_cursor: options?.next_cursor || undefined,
       resource_type: resourceType,
+      prefix: options?.prefix || 'finish_media/',
+      context: true,
     });
 
     const resources = (result.resources || []).map((r: any) => ({
@@ -105,6 +110,8 @@ export async function listCloudinaryMedia(options?: {
       bytes: r.bytes,
       created_at: r.created_at,
       resource_type: r.resource_type,
+      alt: r.context?.custom?.alt || r.context?.alt || '',
+      display_name: r.context?.custom?.display_name || '',
     }));
 
     return {
@@ -141,3 +148,25 @@ export async function deleteCloudinaryMedia(
   }
 }
 
+/**
+ * Update context metadata (alt text, display name) for a Cloudinary asset
+ */
+export async function updateCloudinaryContext(
+  publicId: string,
+  context: { alt?: string; display_name?: string }
+): Promise<unknown> {
+  const instance = getCloudinary();
+  if (!process.env.CLOUDINARY_API_SECRET) {
+    return { result: 'ok', mock: true };
+  }
+  try {
+    const result = await instance.uploader.explicit(publicId, {
+      type: 'upload',
+      context: { custom: context },
+    });
+    return result;
+  } catch (err) {
+    console.error('[Cloudinary Context Update Error]:', err);
+    throw err;
+  }
+}

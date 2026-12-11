@@ -11,11 +11,12 @@ import {
   AlertCircle,
   RefreshCw,
 } from "lucide-react";
+import { getCloudinaryOptimizedUrl } from "@/lib/cloudinary-client";
 
 export interface AdminField {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "select" | "number" | "checkbox" | "tags" | "json";
+  type?: "text" | "textarea" | "select" | "number" | "checkbox" | "tags" | "json" | "image";
   options?: string[];
   placeholder?: string;
   required?: boolean;
@@ -38,6 +39,8 @@ const inputClass =
   "w-full px-3 py-2.5 text-sm bg-white border border-[rgba(26,26,26,0.14)] focus:border-[#F24E1E] outline-none";
 const labelClass =
   "block text-[10px] font-semibold uppercase tracking-[0.15em] text-[#666662] mb-1.5";
+
+const AdminMediaLibrary = React.lazy(() => import('./AdminMediaLibrary'));
 
 function toInputValue(field: AdminField, row: Row): string {
   const raw = row[field.name];
@@ -63,6 +66,7 @@ export default function AdminResourcePanel({
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<Record<string, string>>({});
+  const [pickerField, setPickerField] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -336,7 +340,44 @@ export default function AdminResourcePanel({
                     {field.required ? " *" : ""}
                   </label>
 
-                  {field.type === "textarea" || field.type === "json" ? (
+                  {field.type === "image" ? (
+                    <div className="flex items-start gap-3">
+                      {form[field.name] ? (
+                        <>
+                          <img
+                            src={getCloudinaryOptimizedUrl(form[field.name], { width: 144, height: 144, crop: 'fill' })}
+                            alt=""
+                            className="object-cover border border-[rgba(26,26,26,0.12)]"
+                            style={{ width: 72, height: 72 }}
+                          />
+                          <div className="flex flex-col gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setPickerField(field.name)}
+                              className="text-xs px-3 py-1.5 border border-[rgba(26,26,26,0.14)] text-[#666662] hover:border-[#F24E1E] hover:text-[#F24E1E] transition-colors cursor-pointer"
+                            >
+                              Change
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleChange(field.name, '')}
+                              className="text-xs text-[#D13D12] hover:underline cursor-pointer"
+                            >
+                              ✕ Remove
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPickerField(field.name)}
+                          className="inline-flex items-center gap-2 px-4 py-2 text-xs border border-dashed border-[rgba(26,26,26,0.2)] text-[#666662] hover:border-[#F24E1E] hover:text-[#F24E1E] transition-colors cursor-pointer"
+                        >
+                          Choose from Media
+                        </button>
+                      )}
+                    </div>
+                  ) : field.type === "textarea" || field.type === "json" ? (
                     <textarea
                       id={`f-${field.name}`}
                       rows={field.type === "json" ? 8 : 5}
@@ -406,6 +447,34 @@ export default function AdminResourcePanel({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {pickerField && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-[#1a1a1a]/80 backdrop-blur-sm"
+            onClick={() => setPickerField(null)}
+          />
+          <div className="relative bg-white w-full max-w-5xl max-h-[90vh] overflow-y-auto p-6">
+            <button
+              type="button"
+              onClick={() => setPickerField(null)}
+              className="absolute top-4 right-4 p-1 text-[#757575] hover:text-[#1a1a1a] cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="font-display text-lg font-semibold text-[#1a1a1a] mb-4">Select Image</h3>
+            <React.Suspense fallback={<div className="py-8 text-center text-sm text-[#666662]">Loading media library…</div>}>
+              <AdminMediaLibrary
+                mode="picker"
+                onPick={(url) => {
+                  handleChange(pickerField, url);
+                  setPickerField(null);
+                }}
+              />
+            </React.Suspense>
           </div>
         </div>
       )}

@@ -2,13 +2,17 @@ import type { NextConfig } from "next";
 
 // Content-Security-Policy built from every external origin the site uses.
 // Tightened per resource type so XSS has the smallest possible blast radius.
-const CSP = [
+// In development, React requires eval() for call-stack reconstruction.
+const isDev = process.env.NODE_ENV === "development";
+
+function buildCSP(): string {
+  return [
   // Only load documents from ourselves
   "default-src 'self'",
 
   // Scripts: self + Next.js needs 'unsafe-inline' for its inline bootstrap
-  // chunks. 'unsafe-eval' is NOT included — no eval() allowed.
-  "script-src 'self' 'unsafe-inline' https://www.instagram.com https://platform.twitter.com",
+  // chunks. 'unsafe-eval' is added in development for React debugging only.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.instagram.com https://platform.twitter.com`,
 
   // Styles: self + inline (Next.js injects critical CSS inline)
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
@@ -69,7 +73,8 @@ const CSP = [
 
   // Force HTTPS upgrades for any mixed-content slips
   "upgrade-insecure-requests",
-].join("; ");
+  ].join("; ");
+}
 
 const nextConfig: NextConfig = {
   // Ensure Turbopack uses this project as the root (silences multi-lockfile warning)
@@ -78,8 +83,6 @@ const nextConfig: NextConfig = {
     root: process.cwd(),
   },
   experimental: {
-    // Security upgrade flag
-    agentUpgrade: "security",
   },
   reactStrictMode: true,
   // Security: suppress server header leakage
@@ -89,7 +92,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: CSP },
+          { key: "Content-Security-Policy", value: buildCSP() },
           { key: "X-DNS-Prefetch-Control", value: "on" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },

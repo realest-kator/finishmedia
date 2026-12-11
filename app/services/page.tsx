@@ -177,7 +177,11 @@ export default function ServicesPage() {
                       : "bg-[#050505] hover:bg-[#E2B742]/[0.025]"
                   }`}
                 >
-                  <Icon className="w-[34px] h-[34px] text-[#E2B742] mb-7" />
+                  {service.isLogistics ? (
+                    <img src="/images/finishmedia/finish-logistics-logo.png" alt="Finish Logistics" className="h-8 w-auto object-contain mb-7" />
+                  ) : (
+                    <Icon className="w-[34px] h-[34px] text-[#E2B742] mb-7" />
+                  )}
                   <h3 className="font-display text-[1.6rem] font-extrabold uppercase tracking-[0.5px] text-white mb-3.5">
                     {service.title}
                   </h3>
