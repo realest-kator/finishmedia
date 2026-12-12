@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Handshake } from "lucide-react";
+import { CheckCircle2, Handshake, MessageCircle } from "lucide-react";
+import { brand } from "@/lib/brand";
 import FormStatusBanner, {
   inputClass,
   labelClass,
@@ -59,17 +60,73 @@ export default function PartnerForm() {
         data.message ||
           "Thank you, your partnership request is in. Our partnerships team will reach out within 48 hours."
       );
-      setName("");
-      setEmail("");
-      setPhone("");
-      setBrandName("");
-      setTalentType("");
-      setMessage("");
     } catch {
       setState("error");
       setStatusMessage("Network error. Please check your connection and try again.");
     }
   };
+
+  const whatsappSummary = encodeURIComponent(
+    `Hi Finish Media, I just sent a partnership request.\nBrand: ${brandName}\nTalent needed: ${talentType || "Not specified"}\nName: ${name}\nEmail: ${email}`
+  );
+  const whatsappUrl = `https://wa.me/${brand.logistics.whatsapp}?text=${whatsappSummary}`;
+
+  if (state === "success") {
+    return (
+      <div className="py-8 space-y-6">
+        <CheckCircle2 className="w-10 h-10 text-[#E2B742]" />
+        <div className="space-y-2">
+          <h3 className="font-display text-3xl font-black uppercase text-white">
+            Request Received
+          </h3>
+          <p className="text-sm font-light text-[#6B6B6B] leading-relaxed">
+            {statusMessage}
+          </p>
+        </div>
+        <div className="p-4 bg-[#050505] border border-[#1E1E1E] space-y-1 text-xs text-[#6B6B6B]">
+          <p>
+            <span className="text-white font-medium">Brand:</span> {brandName}
+          </p>
+          {talentType && (
+            <p>
+              <span className="text-white font-medium">Talent type:</span>{" "}
+              {talentType}
+            </p>
+          )}
+          <p>
+            <span className="text-white font-medium">Reply to:</span> {email}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#E2B742] border border-[#E2B742] text-[#050505] hover:bg-[#050505] hover:text-[#E2B742] font-display text-xs font-bold uppercase tracking-[2px] transition-colors"
+          >
+            <MessageCircle className="w-4 h-4" />
+            Follow Up on WhatsApp
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setName("");
+              setEmail("");
+              setPhone("");
+              setBrandName("");
+              setTalentType("");
+              setMessage("");
+              setState("idle");
+              setStatusMessage("");
+            }}
+            className="px-6 py-3.5 border border-[#1E1E1E] text-[#6B6B6B] hover:border-white hover:text-white font-display text-xs font-bold uppercase tracking-[2px] transition-colors cursor-pointer"
+          >
+            Send Another
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
@@ -142,7 +199,7 @@ export default function PartnerForm() {
           id="pf-talent"
           value={talentType}
           onChange={(e) => setTalentType(e.target.value)}
-          className={inputClass}
+          className={`${inputClass} cursor-pointer`}
         >
           <option value="">Select a category</option>
           {TALENT_TYPES.map((t) => (
@@ -159,7 +216,7 @@ export default function PartnerForm() {
         </label>
         <textarea
           id="pf-message"
-          rows={6}
+          rows={5}
           required
           placeholder="Tell us about the campaign, timeline and budget range."
           value={message}
@@ -170,7 +227,11 @@ export default function PartnerForm() {
 
       <FormStatusBanner state={state} message={statusMessage} />
 
-      <button type="submit" disabled={state === "loading"} className={submitClass}>
+      <button
+        type="submit"
+        disabled={state === "loading"}
+        className={submitClass}
+      >
         <Handshake className="w-4 h-4" />
         {state === "loading" ? "Submitting..." : "Request Partnership"}
       </button>
