@@ -90,9 +90,7 @@ export default function SiteFooter() {
           <p>
             Copyright &copy; {new Date().getFullYear()} {brand.name}. All rights reserved.
           </p>
-          <div className="flex items-center gap-6 font-display uppercase tracking-[0.15em] text-[11px] font-bold">
-            <Link href="/roster" className="hover:text-[#E2B742] transition-colors">Talents</Link>
-            <Link href="/events" className="hover:text-[#E2B742] transition-colors">Events</Link>
+          <div className="flex flex-wrap items-center gap-6 font-display uppercase tracking-[0.15em] text-[11px] font-bold">
             <Link href="/promotions" className="hover:text-[#E2B742] transition-colors">Promotions</Link>
             <Link href="/partner" className="hover:text-[#E2B742] transition-colors">Partner</Link>
             <Link href="/faq" className="hover:text-[#E2B742] transition-colors">FAQ</Link>

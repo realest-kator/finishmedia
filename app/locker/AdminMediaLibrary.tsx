@@ -11,12 +11,20 @@ import {
   Clipboard,
   Trash2,
   Check,
+  Play,
 } from "lucide-react";
 import { getCloudinaryOptimizedUrl } from "@/lib/cloudinary-client";
 
 interface AdminMediaLibraryProps {
   mode?: "library" | "picker";
   onPick?: (url: string, publicId: string) => void;
+  /** Controls which resource type tabs are visible.
+   * "image"  — images only, no toggle
+   * "video"  — videos only, no toggle
+   * "both"   — toggle between Images and Videos (default for picker when unset)
+   * Default when prop is omitted: "image" for backwards compatibility.
+   */
+  resourceType?: "image" | "video" | "both";
 }
 
 interface MediaResource {
@@ -29,6 +37,7 @@ interface MediaResource {
   created_at: string;
   alt: string;
   display_name: string;
+  resource_type?: string;
 }
 
 function formatBytes(bytes: number): string {
@@ -42,12 +51,33 @@ function filename(publicId: string): string {
   return parts[parts.length - 1] || publicId;
 }
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+/** Build a Cloudinary video poster thumbnail URL by injecting so_0 and switching extension. */
+function videoPosterUrl(videoUrl: string): string {
+  try {
+    return videoUrl
+      .replace("/upload/", "/upload/so_0/")
+      .replace(/\.[^.]+$/, ".jpg");
+  } catch {
+    return videoUrl;
+  }
+}
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;    // 5 MB
+const MAX_VIDEO_BYTES = 100 * 1024 * 1024;  // 100 MB
 
 export default function AdminMediaLibrary({
   mode = "library",
   onPick,
+  resourceType = "image",
 }: AdminMediaLibraryProps) {
+  // Active resource type tab — only relevant when resourceType === "both"
+  const [activeTab, setActiveTab] = useState<"image" | "video">(
+    resourceType === "video" ? "video" : "image"
+  );
+
+  // The actual resource_type to fetch
+  const currentType: "image" | "video" = resourceType === "both" ? activeTab : (resourceType === "video" ? "video" : "image");
+
   const [resources, setResources] = useState<MediaResource[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -76,15 +106,15 @@ export default function AdminMediaLibrary({
   const [detailMsgType, setDetailMsgType] = useState<"success" | "error">("success");
   const [copied, setCopied] = useState(false);
 
-  const fetchResources = useCallback(async (cursor?: string) => {
+  const fetchResources = useCallback(async (cursor?: string, type?: "image" | "video") => {
+    const fetchType = type ?? currentType;
     const isLoadMore = !!cursor;
     if (isLoadMore) setLoadingMore(true);
     else { setLoading(true); setFetchError(""); }
 
     try {
-      const url = cursor
-        ? `/api/admin/cloudinary/resources?next_cursor=${encodeURIComponent(cursor)}`
-        : "/api/admin/cloudinary/resources";
+      let url = `/api/admin/cloudinary/resources?resource_type=${fetchType}`;
+      if (cursor) url += `&next_cursor=${encodeURIComponent(cursor)}`;
       const res = await fetch(url, { cache: "no-store" });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
@@ -104,11 +134,18 @@ export default function AdminMediaLibrary({
       setLoading(false);
       setLoadingMore(false);
     }
-  }, []);
+  }, [currentType]);
 
+  // Re-fetch when the active tab changes
   useEffect(() => {
-    fetchResources();
-  }, [fetchResources]);
+    setResources([]);
+    setNextCursor(null);
+    setSearch("");
+    setSelected(new Set());
+    setDetail(null);
+    fetchResources(undefined, currentType);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentType]);
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -119,7 +156,6 @@ export default function AdminMediaLibrary({
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) uploadFile(file);
-    // reset input so same file can be re-selected
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -127,12 +163,20 @@ export default function AdminMediaLibrary({
     setUploadError("");
     setUploadSuccess("");
 
-    if (file.size > MAX_UPLOAD_BYTES) {
-      setUploadError(`File exceeds 5 MB limit (${formatBytes(file.size)}).`);
+    const isVideo = currentType === "video";
+    const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+    const limitLabel = isVideo ? "100 MB" : "5 MB";
+
+    if (file.size > maxBytes) {
+      setUploadError(`File exceeds ${limitLabel} limit (${formatBytes(file.size)}).`);
       return;
     }
-    if (!file.type.startsWith("image/")) {
-      setUploadError("Only image files are supported.");
+    if (isVideo && !file.type.startsWith("video/")) {
+      setUploadError("Only video files are supported in video mode.");
+      return;
+    }
+    if (!isVideo && !file.type.startsWith("image/")) {
+      setUploadError("Only image files are supported in image mode.");
       return;
     }
 
@@ -140,7 +184,7 @@ export default function AdminMediaLibrary({
     try {
       const fd = new FormData();
       fd.append("file", file);
-      fd.append("kind", "image");
+      fd.append("kind", isVideo ? "video" : "image");
 
       const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
       const data = await res.json().catch(() => null);
@@ -149,7 +193,7 @@ export default function AdminMediaLibrary({
         return;
       }
       setUploadSuccess("Uploaded successfully.");
-      await fetchResources();
+      await fetchResources(undefined, currentType);
     } catch {
       setUploadError("Network error during upload.");
     } finally {
@@ -205,7 +249,6 @@ export default function AdminMediaLibrary({
       }
       setDetailMsg(field === "alt" ? "Alt text saved." : "Name saved.");
       setDetailMsgType("success");
-      // update local state
       setResources((prev) =>
         prev.map((r) =>
           r.public_id === detail.public_id
@@ -235,7 +278,8 @@ export default function AdminMediaLibrary({
   };
 
   const deleteAsset = async (publicId: string) => {
-    if (!window.confirm("Delete this image? This cannot be undone.")) return;
+    const label = currentType === "video" ? "video" : "image";
+    if (!window.confirm(`Delete this ${label}? This cannot be undone.`)) return;
     try {
       const res = await fetch("/api/admin/cloudinary/resources", {
         method: "DELETE",
@@ -252,15 +296,16 @@ export default function AdminMediaLibrary({
         setResources((prev) => prev.filter((r) => r.public_id !== publicId));
       }
     } catch {
-      // silent fail — grid will refresh on next load
+      // silent fail
     }
   };
 
   const deleteSelected = async () => {
     if (selected.size === 0) return;
+    const label = currentType === "video" ? "video" : "image";
     if (
       !window.confirm(
-        `Delete ${selected.size} image${selected.size > 1 ? "s" : ""}? This cannot be undone.`
+        `Delete ${selected.size} ${label}${selected.size > 1 ? "s" : ""}? This cannot be undone.`
       )
     )
       return;
@@ -273,12 +318,12 @@ export default function AdminMediaLibrary({
           body: JSON.stringify({ public_id: id }),
         });
       } catch {
-        // continue deleting others
+        // continue
       }
     }
     setSelected(new Set());
     setDeleting(false);
-    await fetchResources();
+    await fetchResources(undefined, currentType);
   };
 
   const copyUrl = async (resource: MediaResource) => {
@@ -298,12 +343,44 @@ export default function AdminMediaLibrary({
       )
     : resources;
 
+  const isVideoMode = currentType === "video";
+  const emptyLabel = isVideoMode ? "No videos uploaded yet." : "No images uploaded yet.";
+  const emptySearchLabel = isVideoMode ? "No videos match your search." : "No images match your search.";
+
   return (
     <div className="flex gap-0 h-full">
       {/* Main area */}
       <div className="flex-1 min-w-0 space-y-4">
         {/* Top bar */}
         <div className="flex flex-wrap items-center gap-3">
+          {/* Resource type toggle — only shown when resourceType="both" */}
+          {resourceType === "both" && (
+            <div className="flex items-center rounded-full border border-[rgba(26,26,26,0.14)] overflow-hidden shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveTab("image")}
+                className={`px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === "image"
+                    ? "bg-[#1a1a1a] text-white"
+                    : "text-[#666662] hover:text-[#1a1a1a]"
+                }`}
+              >
+                Images
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("video")}
+                className={`px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === "video"
+                    ? "bg-[#1a1a1a] text-white"
+                    : "text-[#666662] hover:text-[#1a1a1a]"
+                }`}
+              >
+                Videos
+              </button>
+            </div>
+          )}
+
           <input
             type="text"
             placeholder="Search by filename…"
@@ -313,7 +390,7 @@ export default function AdminMediaLibrary({
           />
           <button
             type="button"
-            onClick={() => fetchResources()}
+            onClick={() => fetchResources(undefined, currentType)}
             className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium border border-[rgba(26,26,26,0.14)] text-[#666662] hover:border-[#F24E1E] hover:text-[#F24E1E] transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -331,7 +408,7 @@ export default function AdminMediaLibrary({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept={isVideoMode ? "video/*" : "image/*"}
             className="hidden"
             onChange={handleFileInput}
           />
@@ -343,8 +420,14 @@ export default function AdminMediaLibrary({
           ) : (
             <div className="flex flex-col items-center gap-2 text-sm text-[#666662]">
               <Upload className="w-6 h-6 text-[#F24E1E]" />
-              <span>Drop images here or click to upload</span>
-              <span className="text-xs text-[#999]">Max 5 MB · Images only</span>
+              <span>
+                {isVideoMode
+                  ? "Drop videos here or click to upload"
+                  : "Drop images here or click to upload"}
+              </span>
+              <span className="text-xs text-[#999]">
+                {isVideoMode ? "Max 100 MB · Videos only" : "Max 5 MB · Images only"}
+              </span>
             </div>
           )}
         </div>
@@ -365,9 +448,7 @@ export default function AdminMediaLibrary({
         {/* Selection toolbar */}
         {mode === "library" && selected.size > 0 && (
           <div className="flex items-center gap-4 px-4 py-2.5 bg-[#1a1a1a] text-white text-sm">
-            <span className="flex-1">
-              {selected.size} selected
-            </span>
+            <span className="flex-1">{selected.size} selected</span>
             <button
               type="button"
               onClick={() => setSelected(new Set())}
@@ -401,17 +482,14 @@ export default function AdminMediaLibrary({
           </p>
         ) : filteredResources.length === 0 ? (
           <p className="py-16 text-center text-sm text-[#666662]">
-            {search ? "No images match your search." : "No images uploaded yet."}
+            {search ? emptySearchLabel : emptyLabel}
           </p>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
             {filteredResources.map((resource) => {
               const isSelected = selected.has(resource.public_id);
-              const thumbUrl = getCloudinaryOptimizedUrl(resource.url, {
-                width: 300,
-                height: 300,
-                crop: "fill",
-              });
+              const isVid = isVideoMode || resource.resource_type === "video";
+
               return (
                 <div
                   key={resource.public_id}
@@ -422,19 +500,25 @@ export default function AdminMediaLibrary({
                       : "border-transparent hover:border-[rgba(26,26,26,0.14)]"
                   }`}
                 >
-                  <div className="aspect-square bg-[#f0f0f0] overflow-hidden">
-                    <img
-                      src={thumbUrl}
-                      alt={resource.alt || filename(resource.public_id)}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
+                  <div className="aspect-square bg-[#1a1a1a] overflow-hidden">
+                    {isVid ? (
+                      <VideoThumbnail url={resource.url} />
+                    ) : (
+                      <img
+                        src={getCloudinaryOptimizedUrl(resource.url, {
+                          width: 300,
+                          height: 300,
+                          crop: "fill",
+                        })}
+                        alt={resource.alt || filename(resource.public_id)}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    )}
                   </div>
                   {/* Hover overlay */}
                   <div className="absolute inset-0 bg-[#1a1a1a]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                    {isSelected ? (
-                      <Check className="w-6 h-6 text-[#E2B742]" />
-                    ) : null}
+                    {isSelected ? <Check className="w-6 h-6 text-[#E2B742]" /> : null}
                   </div>
                   {/* Selected badge */}
                   {isSelected && (
@@ -456,7 +540,7 @@ export default function AdminMediaLibrary({
           <div className="text-center pt-2">
             <button
               type="button"
-              onClick={() => fetchResources(nextCursor)}
+              onClick={() => fetchResources(nextCursor, currentType)}
               disabled={loadingMore}
               className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium border border-[rgba(26,26,26,0.14)] text-[#666662] hover:border-[#F24E1E] hover:text-[#F24E1E] transition-colors disabled:opacity-60 cursor-pointer"
             >
@@ -470,14 +554,12 @@ export default function AdminMediaLibrary({
       {/* Detail panel (library mode only) */}
       {mode === "library" && detail && (
         <>
-          {/* Mobile backdrop */}
           <div
             className="lg:hidden fixed inset-0 bg-[#1a1a1a]/50 z-30"
             onClick={closeDetail}
           />
           <div className="fixed bottom-0 left-0 right-0 lg:static lg:w-80 lg:shrink-0 bg-white border-t border-[rgba(26,26,26,0.14)] lg:border-t-0 lg:border-l z-40 lg:z-auto overflow-y-auto max-h-[70vh] lg:max-h-none">
             <div className="p-4 space-y-4">
-              {/* Close */}
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-[0.15em] text-[#666662]">
                   Details
@@ -492,19 +574,30 @@ export default function AdminMediaLibrary({
               </div>
 
               {/* Preview */}
-              <div className="bg-[#f0f0f0]">
-                <img
-                  src={getCloudinaryOptimizedUrl(detail.url, {
-                    width: 600,
-                    height: 400,
-                    crop: "fill",
-                  })}
-                  alt={detail.alt || filename(detail.public_id)}
-                  className="w-full h-40 object-cover"
-                />
+              <div className="bg-[#1a1a1a]">
+                {isVideoMode ? (
+                  <video
+                    src={detail.url}
+                    poster={videoPosterUrl(detail.url)}
+                    muted
+                    autoPlay
+                    loop
+                    playsInline
+                    className="w-full h-40 object-cover"
+                  />
+                ) : (
+                  <img
+                    src={getCloudinaryOptimizedUrl(detail.url, {
+                      width: 600,
+                      height: 400,
+                      crop: "fill",
+                    })}
+                    alt={detail.alt || filename(detail.public_id)}
+                    className="w-full h-40 object-cover"
+                  />
+                )}
               </div>
 
-              {/* Filename */}
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#666662] mb-1">
                   Filename
@@ -514,37 +607,39 @@ export default function AdminMediaLibrary({
                 </p>
               </div>
 
-              {/* Dimensions & size */}
               <div className="flex gap-4 text-xs text-[#666662]">
-                <span>
-                  {detail.width}×{detail.height}
-                </span>
+                {!isVideoMode && (
+                  <span>
+                    {detail.width}×{detail.height}
+                  </span>
+                )}
                 <span>{formatBytes(detail.bytes)}</span>
               </div>
 
-              {/* Alt text */}
-              <div>
-                <label className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#666662] mb-1 block">
-                  Alt text
-                </label>
-                <input
-                  type="text"
-                  value={detailAlt}
-                  onChange={(e) => setDetailAlt(e.target.value)}
-                  placeholder="Describe the image…"
-                  className="w-full px-3 py-2 text-sm bg-white border border-[rgba(26,26,26,0.14)] focus:border-[#F24E1E] outline-none mb-1.5"
-                />
-                <button
-                  type="button"
-                  onClick={() => saveDetailField("alt")}
-                  disabled={detailSaving}
-                  className="text-xs px-3 py-1.5 bg-[#F24E1E] hover:bg-[#D13D12] text-white disabled:opacity-60 cursor-pointer"
-                >
-                  Save
-                </button>
-              </div>
+              {/* Alt text (images only) */}
+              {!isVideoMode && (
+                <div>
+                  <label className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#666662] mb-1 block">
+                    Alt text
+                  </label>
+                  <input
+                    type="text"
+                    value={detailAlt}
+                    onChange={(e) => setDetailAlt(e.target.value)}
+                    placeholder="Describe the image…"
+                    className="w-full px-3 py-2 text-sm bg-white border border-[rgba(26,26,26,0.14)] focus:border-[#F24E1E] outline-none mb-1.5"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => saveDetailField("alt")}
+                    disabled={detailSaving}
+                    className="text-xs px-3 py-1.5 bg-[#F24E1E] hover:bg-[#D13D12] text-white disabled:opacity-60 cursor-pointer"
+                  >
+                    Save
+                  </button>
+                </div>
+              )}
 
-              {/* Display name */}
               <div>
                 <label className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#666662] mb-1 block">
                   Display name
@@ -566,13 +661,10 @@ export default function AdminMediaLibrary({
                 </button>
               </div>
 
-              {/* Detail message */}
               {detailMsg && (
                 <p
                   className={`flex items-center gap-1.5 text-xs ${
-                    detailMsgType === "success"
-                      ? "text-[#1a1a1a]"
-                      : "text-[#D13D12]"
+                    detailMsgType === "success" ? "text-[#1a1a1a]" : "text-[#D13D12]"
                   }`}
                 >
                   {detailMsgType === "success" ? (
@@ -584,7 +676,6 @@ export default function AdminMediaLibrary({
                 </p>
               )}
 
-              {/* Copy URL */}
               <button
                 type="button"
                 onClick={() => copyUrl(detail)}
@@ -598,12 +689,11 @@ export default function AdminMediaLibrary({
                 ) : (
                   <>
                     <Clipboard className="w-3.5 h-3.5" />
-                    Copy optimized URL
+                    Copy URL
                   </>
                 )}
               </button>
 
-              {/* Delete */}
               <button
                 type="button"
                 onClick={() => deleteAsset(detail.public_id)}
@@ -617,5 +707,32 @@ export default function AdminMediaLibrary({
         </>
       )}
     </div>
+  );
+}
+
+/** Renders a video thumbnail; falls back to a play-icon overlay if the video can't load. */
+function VideoThumbnail({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  const poster = videoPosterUrl(url);
+
+  if (failed) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-[#1a1a1a]">
+        <Play className="w-10 h-10 text-white/40" />
+      </div>
+    );
+  }
+
+  return (
+    <video
+      src={url}
+      poster={poster}
+      muted
+      autoPlay
+      loop
+      playsInline
+      className="w-full h-full object-cover"
+      onError={() => setFailed(true)}
+    />
   );
 }

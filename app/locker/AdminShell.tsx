@@ -60,6 +60,7 @@ const EVENT_FIELDS: AdminField[] = [
   { name: "description", label: "Description", type: "textarea" },
   { name: "body_html", label: "Body content", type: "richtext" as const, full: true, help: "Event description, flyer image, links. No HTML knowledge needed." },
   { name: "cover_image", label: "Cover image", type: "image" as const },
+  { name: "video_url", label: "Event video", type: "media" as const, full: true, help: "Pick a video from media library or upload one." },
   { name: "ticket_url", label: "Ticket URL", full: true },
   {
     name: "ticket_status",
@@ -113,10 +114,10 @@ const PROMO_FIELDS: AdminField[] = [
 
 const GALLERY_FIELDS: AdminField[] = [
   { name: "title", label: "Title" },
-  { name: "image_url", label: "Image", type: "image" as const, required: true },
-  { name: "video_url", label: "Video URL (optional)", full: true },
-  { name: "video_embed", label: "Video embed HTML (optional)", type: "textarea" },
-  { name: "category", label: "Category", placeholder: "events" },
+  { name: "image_url", label: "Featured image", type: "image" as const, required: true, help: "Main display image for the gallery item." },
+  { name: "video_url", label: "Video URL (optional)", type: "media" as const, full: true, help: "Pick a video from media library or upload one. Or paste a direct video URL (.mp4) or external link (YouTube, Instagram, Vimeo)." },
+  { name: "video_embed", label: "Video embed code (optional)", type: "textarea", help: "Paste the full embed HTML from YouTube, Instagram, Vimeo etc. Used if video URL is not set." },
+  { name: "category", label: "Category", placeholder: "events", help: "e.g. events, studio, editorial, photo, video" },
   { name: "sort_order", label: "Sort order", type: "number" },
   { name: "active", label: "Active", type: "checkbox" },
 ];

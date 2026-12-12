@@ -16,7 +16,7 @@ import { getCloudinaryOptimizedUrl } from "@/lib/cloudinary-client";
 export interface AdminField {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "select" | "number" | "checkbox" | "tags" | "json" | "image" | "richtext";
+  type?: "text" | "textarea" | "select" | "number" | "checkbox" | "tags" | "json" | "image" | "media" | "richtext";
   options?: string[];
   placeholder?: string;
   required?: boolean;
@@ -68,6 +68,12 @@ export default function AdminResourcePanel({
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<Record<string, string>>({});
   const [pickerField, setPickerField] = useState<string | null>(null);
+  const [pickerResourceType, setPickerResourceType] = useState<"image" | "both">("image");
+
+  const openPicker = (fieldName: string, fieldType: AdminField["type"]) => {
+    setPickerField(fieldName);
+    setPickerResourceType(fieldType === "media" ? "both" : "image");
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -334,27 +340,38 @@ export default function AdminResourcePanel({
               {fields.map((field) => (
                 <div
                   key={field.name}
-                  className={field.full || field.type === "textarea" || field.type === "json" || field.type === "richtext" ? "sm:col-span-2" : ""}
+                  className={field.full || field.type === "textarea" || field.type === "json" || field.type === "richtext" || field.type === "media" ? "sm:col-span-2" : ""}
                 >
                   <label htmlFor={`f-${field.name}`} className={labelClass}>
                     {field.label}
                     {field.required ? " *" : ""}
                   </label>
 
-                  {field.type === "image" ? (
+                  {field.type === "image" || field.type === "media" ? (
                     <div className="flex items-start gap-3">
                       {form[field.name] ? (
                         <>
-                          <img
-                            src={getCloudinaryOptimizedUrl(form[field.name], { width: 144, height: 144, crop: 'fill' })}
-                            alt=""
-                            className="object-cover border border-[rgba(26,26,26,0.12)]"
-                            style={{ width: 72, height: 72 }}
-                          />
+                          {/* Preview: video tag for video URLs, img for images */}
+                          {field.type === "media" && /\.(mp4|webm|mov|avi)$/i.test(form[field.name]) ? (
+                            <video
+                              src={form[field.name]}
+                              muted
+                              playsInline
+                              className="object-cover border border-[rgba(26,26,26,0.12)] bg-[#1a1a1a]"
+                              style={{ width: 72, height: 72 }}
+                            />
+                          ) : (
+                            <img
+                              src={getCloudinaryOptimizedUrl(form[field.name], { width: 144, height: 144, crop: 'fill' })}
+                              alt=""
+                              className="object-cover border border-[rgba(26,26,26,0.12)]"
+                              style={{ width: 72, height: 72 }}
+                            />
+                          )}
                           <div className="flex flex-col gap-2">
                             <button
                               type="button"
-                              onClick={() => setPickerField(field.name)}
+                              onClick={() => openPicker(field.name, field.type)}
                               className="text-xs px-3 py-1.5 border border-[rgba(26,26,26,0.14)] text-[#666662] hover:border-[#F24E1E] hover:text-[#F24E1E] transition-colors cursor-pointer"
                             >
                               Change
@@ -371,10 +388,10 @@ export default function AdminResourcePanel({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setPickerField(field.name)}
+                          onClick={() => openPicker(field.name, field.type)}
                           className="inline-flex items-center gap-2 px-4 py-2 text-xs border border-dashed border-[rgba(26,26,26,0.2)] text-[#666662] hover:border-[#F24E1E] hover:text-[#F24E1E] transition-colors cursor-pointer"
                         >
-                          Choose from Media
+                          {field.type === "media" ? "Choose from Media" : "Choose from Media"}
                         </button>
                       )}
                     </div>
@@ -474,10 +491,13 @@ export default function AdminResourcePanel({
             >
               <X className="w-5 h-5" />
             </button>
-            <h3 className="font-display text-lg font-semibold text-[#1a1a1a] mb-4">Select Image</h3>
+            <h3 className="font-display text-lg font-semibold text-[#1a1a1a] mb-4">
+              {pickerResourceType === "both" ? "Select Media" : "Select Image"}
+            </h3>
             <React.Suspense fallback={<div className="py-8 text-center text-sm text-[#666662]">Loading media library…</div>}>
               <AdminMediaLibrary
                 mode="picker"
+                resourceType={pickerResourceType}
                 onPick={(url) => {
                   handleChange(pickerField, url);
                   setPickerField(null);

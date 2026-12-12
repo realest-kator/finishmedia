@@ -107,7 +107,7 @@ export default function HomepageHero({
               </Link>
               <button
                 onClick={() => setJoinOpen(true)}
-                className="inline-block px-9 py-[15px] bg-[#050505]/70 border border-[#E2B742] text-[#E2B742] hover:bg-[#E2B742] hover:text-[#050505] font-display text-[0.8rem] font-bold uppercase tracking-[3px] transition-colors cursor-pointer"
+                className="hidden sm:inline-block px-9 py-[15px] bg-[#050505]/70 border border-[#E2B742] text-[#E2B742] hover:bg-[#E2B742] hover:text-[#050505] font-display text-[0.8rem] font-bold uppercase tracking-[3px] transition-colors cursor-pointer"
               >
                 Join Us
               </button>
