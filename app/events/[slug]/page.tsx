@@ -64,12 +64,12 @@ export default async function EventSinglePage({
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   const monthAbbr = date
-    ? date.toLocaleDateString("en-US", { month: "short" }).toUpperCase()
+    ? date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase()
     : null;
-  const dayNum = date ? date.getDate() : null;
-  const yearNum = date ? date.getFullYear() : null;
+  const dayNum = date ? date.getUTCDate() : null;
+  const yearNum = date ? date.getUTCFullYear() : null;
   const timeStr = date
-    ? date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    ? date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
     : null;
 
   return (

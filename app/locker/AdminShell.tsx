@@ -21,6 +21,7 @@ const TALENT_FIELDS: AdminField[] = [
   { name: "sector", label: "Sector", placeholder: "Musician · Vocalist" },
   { name: "card_tagline", label: "Card tagline" },
   { name: "profile_subtitle", label: "Profile subtitle", full: true },
+  { name: "body_html", label: "Full bio / content", type: "richtext" as const, full: true, help: "Detailed artist bio, press notes, achievements, and links." },
   { name: "cover_image", label: "Cover image", type: "image" as const },
   {
     name: "categories",
@@ -91,6 +92,7 @@ const PROMO_FIELDS: AdminField[] = [
   { name: "title", label: "Title", required: true },
   { name: "slug", label: "Slug" },
   { name: "excerpt", label: "Excerpt", type: "textarea" },
+  { name: "body_html", label: "Full promotion content", type: "richtext" as const, full: true, help: "Release notes, tracklist, credits, and links." },
   { name: "cover_image", label: "Cover image", type: "image" as const },
   {
     name: "promotion_type",
@@ -126,6 +128,7 @@ const BLOG_FIELDS: AdminField[] = [
   { name: "title", label: "Title", required: true },
   { name: "slug", label: "Slug" },
   { name: "excerpt", label: "Excerpt", type: "textarea" },
+  { name: "body_html", label: "Full promotion content", type: "richtext" as const, full: true, help: "Release notes, tracklist, credits, and links." },
   { name: "cover_image", label: "Cover image", type: "image" as const },
   { name: "content", label: "Content", type: "richtext" as const, full: true },
   { name: "category", label: "Category" },
@@ -156,27 +159,27 @@ export default function AdminShell({ email, role, onSignOut }: AdminShellProps) 
   const [tab, setTab] = useState("overview");
 
   return (
-    <div className="min-h-screen bg-[#f9f9f9] flex flex-col lg:flex-row">
-      <aside className="bg-[#1a1a1a] text-white lg:min-h-screen lg:w-64 shrink-0 flex flex-col">
-        <div className="px-5 py-5 flex items-center justify-between lg:justify-start lg:gap-4">
+    <div className="min-h-screen bg-[#f9f9f9] flex flex-col md:flex-row">
+      <aside className="bg-[#1a1a1a] text-white md:min-h-screen md:w-64 shrink-0 flex flex-col">
+        <div className="px-5 py-5 flex items-center justify-between md:justify-start md:gap-4">
           <div className="flex items-center gap-4">
             <span className="font-display text-xl font-semibold">
               Finish<span className="text-[#F24E1E]">Media</span>
             </span>
-            <span className="hidden lg:inline text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5A623]">
+            <span className="hidden md:inline text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F5A623]">
               Admin Portal
             </span>
           </div>
         </div>
 
-        <div className="border-t border-white/10 lg:border-t-0 flex-1 flex flex-col">
-          <nav className="flex lg:flex-col gap-1 overflow-x-auto no-scrollbar lg:overflow-visible px-2 py-2 lg:py-4">
+        <div className="border-t border-white/10 md:border-t-0 flex-1 flex flex-col">
+          <nav className="flex md:flex-col gap-1 overflow-x-auto no-scrollbar md:overflow-visible px-2 py-2 md:py-4">
             {TABS.map((t) => (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => setTab(t.key)}
-                className={`text-left px-4 py-3 text-sm font-medium whitespace-nowrap lg:border-l-4 border-b-2 lg:border-b-0 transition-colors cursor-pointer ${
+                className={`text-left px-4 py-3 text-sm font-medium whitespace-nowrap md:border-l-4 border-b-2 md:border-b-0 transition-colors cursor-pointer ${
                   tab === t.key
                     ? "border-[#F24E1E] bg-white/5 text-white"
                     : "border-transparent text-white/60 hover:text-white hover:bg-white/5"
@@ -187,7 +190,7 @@ export default function AdminShell({ email, role, onSignOut }: AdminShellProps) 
             ))}
           </nav>
 
-          <div className="mt-auto hidden lg:block border-t border-white/10 px-5 py-4 text-xs text-white/60">
+          <div className="mt-auto hidden md:block border-t border-white/10 px-5 py-4 text-xs text-white/60">
             <p className="truncate mb-3">{role}</p>
             <div className="flex flex-col gap-3">
               <Link
@@ -213,11 +216,11 @@ export default function AdminShell({ email, role, onSignOut }: AdminShellProps) 
 
       <main className="flex-1 min-w-0">
         <div className="flex items-center justify-end gap-4 px-5 sm:px-8 py-4 text-xs">
-          <span className="lg:hidden text-black/60">{role}</span>
+          <span className="md:hidden text-black/60">{role}</span>
           <Link
             href="/"
             target="_blank"
-            className="lg:hidden inline-flex items-center gap-1.5 text-black/70 hover:text-[#F24E1E] transition-colors"
+            className="md:hidden inline-flex items-center gap-1.5 text-black/70 hover:text-[#F24E1E] transition-colors"
           >
             View Site
             <ExternalLink className="w-3.5 h-3.5" />
@@ -225,7 +228,7 @@ export default function AdminShell({ email, role, onSignOut }: AdminShellProps) 
           <button
             type="button"
             onClick={onSignOut}
-            className="lg:hidden inline-flex items-center gap-1.5 text-black/70 hover:text-[#F24E1E] transition-colors cursor-pointer"
+            className="md:hidden inline-flex items-center gap-1.5 text-black/70 hover:text-[#F24E1E] transition-colors cursor-pointer"
           >
             Sign Out
             <LogOut className="w-3.5 h-3.5" />

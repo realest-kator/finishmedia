@@ -10,7 +10,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { getTalentBySlug, getTalents } from "@/lib/finishMediaData";
-import { getSpotifyEmbedUrl, getEmbedPlatformLabel } from "@/lib/mediaEmbed";
+import { getSpotifyEmbedUrl, getEmbedPlatformLabel, sanitiseRichHtml } from "@/lib/mediaEmbed";
 import TalentCard from "@/app/components/TalentCard";
 import {
   AnimatedCoverImage,
@@ -127,6 +127,14 @@ export default async function TalentProfilePage({
                     <p className="text-base font-light text-[#9B9B9B] leading-relaxed whitespace-pre-line pt-2">
                       {talent.profile_subtitle}
                     </p>
+                  </AnimatedBio>
+                )}
+                {talent.body_html && (
+                  <AnimatedBio>
+                    <div
+                      className="prose prose-invert max-w-none text-[#9B9B9B] pt-2 [&_p]:leading-relaxed [&_p]:mb-3 [&_h2]:text-white [&_h2]:font-display [&_h2]:uppercase [&_h3]:text-white [&_a]:text-[#E2B742] [&_a:hover]:underline [&_ul]:list-disc [&_ul]:pl-5"
+                      dangerouslySetInnerHTML={{ __html: sanitiseRichHtml(talent.body_html) }}
+                    />
                   </AnimatedBio>
                 )}
               </div>

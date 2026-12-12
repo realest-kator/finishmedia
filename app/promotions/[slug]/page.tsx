@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getPromotionBySlug } from "@/lib/finishMediaData";
-import { getSpotifyEmbedUrl } from "@/lib/mediaEmbed";
+import { getSpotifyEmbedUrl, sanitiseRichHtml } from "@/lib/mediaEmbed";
 
 export const dynamic = "force-dynamic";
 
@@ -93,6 +93,12 @@ export default async function PromotionSinglePage({
           )}
           {promo.excerpt && (
             <p className="text-base sm:text-lg font-light text-[#9B9B9B] leading-relaxed whitespace-pre-line">{promo.excerpt}</p>
+          )}
+          {promo.body_html && (
+            <div
+              className="prose prose-invert max-w-none text-[#9B9B9B] [&_p]:leading-relaxed [&_p]:mb-4 [&_h2]:text-white [&_h2]:font-display [&_h2]:uppercase [&_h3]:text-white [&_a]:text-[#E2B742] [&_a:hover]:underline [&_ul]:list-disc [&_ul]:pl-5"
+              dangerouslySetInnerHTML={{ __html: sanitiseRichHtml(promo.body_html) }}
+            />
           )}
           {promo.audio_embed_url ? (
             <div className="border border-[#1E1E1E] bg-[#0D0D0D] p-4">

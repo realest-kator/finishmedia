@@ -9,6 +9,7 @@ export interface Talent {
   sector?: string;
   card_tagline?: string;
   profile_subtitle?: string;
+  body_html?: string;
   spotify_url?: string;
   audio_embed_url?: string;
   instagram_url?: string;
@@ -52,6 +53,7 @@ export interface Promotion {
   slug: string;
   title: string;
   excerpt?: string;
+  body_html?: string;
   cover_image?: string;
   promotion_type:
     | "album_release"
@@ -93,6 +95,7 @@ export interface BlogPost {
   slug: string;
   title: string;
   excerpt?: string;
+  body_html?: string;
   cover_image?: string;
   content: BlogBlock[] | string;
   category: string;

@@ -81,7 +81,7 @@ function cleanTitle(str = "") {
 
 function toIsoDate(dateStr = "") {
   if (!dateStr) return null;
-  const parsed = new Date(dateStr);
+  const parsed = new Date(`${dateStr} UTC`);
   if (Number.isNaN(parsed.getTime())) return null;
   return parsed.toISOString();
 }

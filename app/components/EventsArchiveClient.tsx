@@ -77,10 +77,10 @@ export default function EventsArchiveClient({
           {list.map((event) => {
             const date = event.event_date ? new Date(event.event_date) : null;
             const month = date
-              ? date.toLocaleDateString("en-US", { month: "short" }).toUpperCase()
+              ? date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase()
               : "TBA";
             const day = date
-              ? date.getDate().toString().padStart(2, "0")
+              ? date.getUTCDate().toString().padStart(2, "0")
               : "--";
             const performers = (event.performing_talent || [])
               .map((slug) => talentMap.get(slug))

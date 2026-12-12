@@ -12,10 +12,10 @@ export default function EventRow({ event, variant = "dark" }: EventRowProps) {
   const isLight = variant === "light";
   const date = event.event_date ? new Date(event.event_date) : null;
   const month = date
-    ? date.toLocaleDateString("en-US", { month: "short" }).toUpperCase()
+    ? date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase()
     : "TBA";
-  const day = date ? date.getDate().toString().padStart(2, "0") : "--";
-  const year = date ? date.getFullYear() : "";
+  const day = date ? date.getUTCDate().toString().padStart(2, "0") : "--";
+  const year = date ? date.getUTCFullYear() : "";
 
   return (
     <Link

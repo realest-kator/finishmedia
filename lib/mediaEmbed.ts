@@ -19,6 +19,18 @@ export function getSpotifyEmbedUrl(url?: string): string | null {
 }
 
 /**
+ * Strip dangerous script/iframe/event-handler attributes from admin-authored HTML.
+ */
+export function sanitiseRichHtml(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<iframe[\s\S]*?<\/iframe>/gi, "")
+    .replace(/\s+on\w+="[^"]*"/gi, "")
+    .replace(/\s+on\w+='[^']*'/gi, "")
+    .replace(/javascript:/gi, "");
+}
+
+/**
  * Detect which platform a raw embed URL or HTML snippet belongs to,
  * and return a human-readable label for it.
  *
