@@ -315,7 +315,7 @@ for (const p of promotions) {
 }
 
 sqlLines.push("", "-- GALLERY (idempotent reset of seeded items)");
-sqlLines.push("DELETE FROM public.fm_gallery WHERE image_url LIKE 'https://finishmedia.org/%';");
+sqlLines.push("DELETE FROM public.fm_gallery WHERE image_url LIKE '%finish_media/migrated%' OR image_url LIKE '%finishmedia.org/%';");
 for (const g of gallery) {
   sqlLines.push(
     `INSERT INTO public.fm_gallery (title, image_url, video_url, video_embed, category, sort_order, active) VALUES (${sqlStr(g.title)}, ${sqlStr(g.image_url)}, ${sqlStr(g.video_url)}, ${sqlStr(g.video_embed)}, ${sqlStr(g.category)}, ${g.sort_order}, ${g.active ? "TRUE" : "FALSE"});`
