@@ -46,7 +46,7 @@ function buildCSP(): string {
     "https://finishmedia.org",
   ].join(" "),
 
-  // Embeds (Spotify, YouTube, Instagram, Twitter)
+  // Embeds (Spotify, YouTube, Instagram, Twitter, Vimeo)
   [
     "frame-src",
     "https://open.spotify.com",
@@ -55,6 +55,8 @@ function buildCSP(): string {
     "https://www.instagram.com",
     "https://platform.twitter.com",
     "https://heyzine.com",
+    "https://player.vimeo.com",
+    "https://vimeo.com",
   ].join(" "),
 
   // Media (audio / video)
