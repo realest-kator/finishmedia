@@ -12,7 +12,7 @@ export function AnimatedServicesGrid({ children }: { children: React.ReactNode }
 }
 
 export function AnimatedServicesGridItem({ children }: { children: React.ReactNode }) {
-  return <StaggerItem>{children}</StaggerItem>;
+  return <StaggerItem className="h-full">{children}</StaggerItem>;
 }
 
 export function AnimatedTalentTypesGrid({ children }: { children: React.ReactNode }) {

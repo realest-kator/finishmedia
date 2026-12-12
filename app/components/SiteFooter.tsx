@@ -93,6 +93,7 @@ export default function SiteFooter() {
           <div className="flex items-center gap-6 font-display uppercase tracking-[0.15em] text-[11px] font-bold">
             <Link href="/roster" className="hover:text-[#E2B742] transition-colors">Talents</Link>
             <Link href="/events" className="hover:text-[#E2B742] transition-colors">Events</Link>
+            <Link href="/promotions" className="hover:text-[#E2B742] transition-colors">Promotions</Link>
             <Link href="/partner" className="hover:text-[#E2B742] transition-colors">Partner</Link>
             <Link href="/faq" className="hover:text-[#E2B742] transition-colors">FAQ</Link>
             <Link href="/contact" className="hover:text-[#E2B742] transition-colors">Contact</Link>

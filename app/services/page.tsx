@@ -185,7 +185,7 @@ export default function ServicesPage() {
               return (
                 <AnimatedServicesGridItem key={service.id}>
                   <div
-                    className={`px-10 py-12 border-r border-b border-[#1E1E1E] transition-colors ${
+                    className={`px-10 py-12 border-r border-b border-[#1E1E1E] transition-colors h-full ${
                       service.isLogistics
                         ? "bg-[#E2B742]/[0.045] border-l-2 border-l-[#E2B742]/35 hover:bg-[#E2B742]/[0.08]"
                         : "bg-[#050505] hover:bg-[#E2B742]/[0.025]"

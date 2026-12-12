@@ -49,11 +49,11 @@ export default async function PromotionSinglePage({
       <div className="bg-[#0D0D0D] border-b border-[#1E1E1E]">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-[60px] py-4">
           <Link
-            href="/"
+            href="/promotions"
             className="inline-flex items-center gap-2 font-display text-xs font-bold uppercase tracking-[2px] text-[#6B6B6B] hover:text-[#E2B742] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Home
+            All Promotions
           </Link>
         </div>
       </div>

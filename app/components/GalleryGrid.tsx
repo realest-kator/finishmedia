@@ -54,19 +54,17 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
           No items in this category yet.
         </p>
       ) : (
-        <StaggerContainer stagger={0.06} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {visible.map((item, index) => {
+        <StaggerContainer stagger={0.06} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {visible.map((item) => {
             const isDirectVideo =
               Boolean(item.video_url) &&
               /\.(mp4|webm|mov)(\?|$)/i.test(item.video_url!);
             const isExternalVideo = Boolean(item.video_url) && !isDirectVideo;
-            const spanClass =
-              index === 0 ? "sm:col-span-2 aspect-[16/10]" : "aspect-[4/5]";
 
             return (
-              <ScaleReveal key={item.id} className={spanClass}>
+              <ScaleReveal key={item.id} className="aspect-square">
                 <figure
-                  className={`group relative overflow-hidden bg-[#111111] border border-[#1E1E1E] hover:border-[#E2B742]/70 transition-colors w-full h-full`}
+                  className="group relative overflow-hidden bg-[#111111] border border-[#1E1E1E] hover:border-[#E2B742]/70 transition-colors w-full h-full"
                 >
                   {isDirectVideo ? (
                     <video
@@ -76,7 +74,7 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
                       loop
                       playsInline
                       controls
-                      className="absolute inset-0 w-full h-full object-cover"
+                      className="absolute inset-0 w-full h-full object-cover object-top"
                     />
                   ) : isExternalVideo ? (
                     <a
@@ -89,10 +87,10 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
                         src={item.image_url}
                         alt={item.title || "Finish Media gallery"}
                         loading="lazy"
-                        className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
+                        className="w-full h-full object-cover object-top opacity-90 group-hover:scale-105 transition-transform duration-700"
                       />
-                      <span className="absolute top-4 right-4 w-10 h-10 bg-[#050505]/90 border border-[#E2B742] text-[#E2B742] flex items-center justify-center">
-                        <Play className="w-4 h-4 fill-current" />
+                      <span className="absolute top-3 right-3 w-9 h-9 bg-[#050505]/90 border border-[#E2B742] text-[#E2B742] flex items-center justify-center">
+                        <Play className="w-3.5 h-3.5 fill-current" />
                       </span>
                     </a>
                   ) : (
@@ -106,17 +104,17 @@ export default function GalleryGrid({ items }: GalleryGridProps) {
                         src={item.image_url}
                         alt={item.title || "Finish Media gallery"}
                         loading="lazy"
-                        className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
+                        className="w-full h-full object-cover object-top opacity-90 group-hover:scale-105 transition-transform duration-700"
                       />
                     </button>
                   )}
 
-                  <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent pt-12">
-                    <p className="font-display text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E2B742]">
+                  <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#050505] via-[#050505]/60 to-transparent pt-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <p className="font-display text-[9px] font-semibold uppercase tracking-[0.22em] text-[#E2B742]">
                       {item.category}
                     </p>
                     {item.title && (
-                      <p className="font-display text-lg font-bold uppercase tracking-wide text-white mt-0.5">
+                      <p className="font-display text-sm font-bold uppercase tracking-wide text-white mt-0.5 truncate">
                         {item.title}
                       </p>
                     )}
