@@ -58,7 +58,8 @@ export async function getTalents(): Promise<Talent[]> {
       .from("fm_talents")
       .select("*")
       .eq("status", "published")
-      .order("sort_order", { ascending: true });
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
     if (error || !data) return INITIAL_TALENTS;
     return data.map(mapTalent);
   } catch {
@@ -121,13 +122,22 @@ export async function getEvents(): Promise<EventItem[]> {
   if (!isSupabaseConfigured()) return INITIAL_EVENTS;
   try {
     const sb = getSupabaseAdmin();
-    const { data, error } = await sb
-      .from("fm_events")
-      .select("*")
-      .in("status", ["upcoming", "past"])
-      .order("sort_order", { ascending: true });
-    if (error || !data) return INITIAL_EVENTS;
-    return data.map(mapEvent);
+    // Fetch all upcoming + past separately so each group has the right sort
+    const [upcomingRes, pastRes] = await Promise.all([
+      sb
+        .from("fm_events")
+        .select("*")
+        .eq("status", "upcoming")
+        .order("event_date", { ascending: true }),   // soonest first
+      sb
+        .from("fm_events")
+        .select("*")
+        .eq("status", "past")
+        .order("event_date", { ascending: false }),  // most recent past first
+    ]);
+    const upcoming = (upcomingRes.data || []).map(mapEvent);
+    const past = (pastRes.data || []).map(mapEvent);
+    return [...upcoming, ...past];
   } catch {
     return INITIAL_EVENTS;
   }
@@ -188,7 +198,7 @@ export async function getPromotions(): Promise<Promotion[]> {
       .from("fm_promotions")
       .select("*")
       .eq("status", "active")
-      .order("sort_order", { ascending: true });
+      .order("created_at", { ascending: false });  // newest first
     if (error || !data) return INITIAL_PROMOTIONS;
     return data.map(mapPromo);
   } catch {
@@ -241,7 +251,7 @@ export async function getGallery(): Promise<GalleryItem[]> {
       .from("fm_gallery")
       .select("*")
       .eq("active", true)
-      .order("sort_order", { ascending: true });
+      .order("created_at", { ascending: false }); // newest first
     if (error || !data) return INITIAL_GALLERY;
     return data.map(mapGallery);
   } catch {

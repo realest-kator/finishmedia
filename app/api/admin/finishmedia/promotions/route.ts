@@ -4,8 +4,8 @@ import { crudHandlers } from "@/lib/finishMediaCrud";
 export const dynamic = "force-dynamic";
 
 const handlers = crudHandlers("promotions", {
-  order: "sort_order",
-  ascending: true,
+  order: "created_at",
+  ascending: false,
   required: ["slug", "title"],
   slugFrom: "title",
 });
